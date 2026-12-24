@@ -4,7 +4,7 @@ const airs=air.map((v,j)=>Array.from({length:duration+1},(_,i)=>v+Math.min(0,Mat
 const avg=airs[0].map((_,i)=>airs.reduce((s,a)=>s+a[i],0)/3)
 const get=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const svg=get('.plot svg'),app=get('#app'),frame=get('#frame')
-const state={design:'carbon',range:120,pick:-1,targets:[165,165,160],end:0,phone:false}
+const state={design:get('[data-design]').dataset.design,range:120,pick:-1,targets:[165,165,160],end:0,phone:false}
 const zones=[[155,153,152,155,159],[144,145,147,150,153],null,air]
 const cols=[...color,'var(--air)'],labels=[...foods,'Pit avg'],readings=[...temps,avg]
 const reticle='<svg viewBox="0 0 20 20" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="10" cy="10" r="6.6"/><path d="M10 0v6m0 8v6M0 10h6m8 0h6"/></g><circle fill="currentColor" cx="10" cy="10" r="1.4"/></svg>'
@@ -34,7 +34,7 @@ let scrub
 function chart(){
  const w=svg.clientWidth,h=svg.clientHeight
  if(w<100||h<100)return
- const small=w<490,scope=state.design==='scope',ember=state.design==='ember',flight=state.design==='flight'
+ const small=w<490,scope=['scope','hud','analog'].includes(state.design),ember=state.design==='ember',flight=state.design==='flight'||!!window.flightRail
  const start=120-state.range,L=34,R=w-(small?9:58),H=h-28
  const x=i=>L+(R-L)*(i-start)/state.range
  const target=state.targets[state.pick]
@@ -96,6 +96,7 @@ function chart(){
    prev=yy
   }
  }
+ if(window.flightOverlay)out+=window.flightOverlay(L,R,H,x,start,maps)
  svg.innerHTML=out+'<g id="cursor"></g>'
  scrub=px=>{
   const i=px===null?120:Math.round(start+state.range*Math.max(0,Math.min(1,(px-L)/(R-L))))
@@ -110,11 +111,12 @@ function render(){
  get('#phone').setAttribute('aria-pressed',state.phone)
  all('[data-design]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.design===state.design))
  all('[data-time]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.time===state.range))
- rail();chart()
+ if(window.flightRail)window.flightRail();else rail()
+ chart()
 }
 function route(){
  const [name,size]=location.hash.slice(1).split('/')
- if(['carbon','scope','ember','flight'].includes(name))state.design=name
+ if(all('[data-design]').some(b=>b.dataset.design===name))state.design=name
  state.phone=size==='phone'
  render()
 }
