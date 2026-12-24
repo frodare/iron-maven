@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cook Canvas · Design studies</title>
+<link rel="stylesheet" href="style.css">
+<nav aria-label="Design comparison">
+<div class="choices">
+<button data-design="carbon">01 Carbon</button><button data-design="scope">02 Night scope</button><button data-design="ember">03 Ember</button><button data-design="flight">04 Flight deck</button>
+</div>
+<div class="choices"><button id="phone">Phone</button><a href="../Cook%20Canvas.html">Original ↗</a></div>
+</nav>
+<main id="frame">
+<div id="app">
+<div class="layout">
+<aside aria-label="Temperature readings"></aside>
+<section>
+<div class="tools">
+<div class="ranges"><button data-time="15">15m</button><button data-time="30">30m</button><button data-time="60">1h</button><button data-time="120">Full cook</button></div>
+<div class="legend"><span>Avg</span><span>Set</span><span>Ambient</span></div>
+</div>
+<div class="plot"><svg role="img" aria-label="Simulated temperature history, grill average, setpoint and three ambient traces"></svg></div>
+<div class="sample"></div>
+</section>
+</div>
+<footer><strong>885</strong><span>Pellets 66%</span><i class="fill"></i><span>Base 82%</span><span class="push"></span><span>DEMO · °F</span><span>02:00:00</span><button id="timer">＋ Timer</button></footer>
+</div>
+</main>
+<dialog><form><label><span id="field"></span><input type="number" min="1" max="400" required></label><div><button type="button" id="cancel">Cancel</button><button type="submit">Apply</button></div></form></dialog>
+<script src="ideas.js"></script>
+</html>
