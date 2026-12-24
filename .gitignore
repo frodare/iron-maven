@@ -1,0 +1,12 @@
+.DS_Store
+*.app/
+*.tar
+/food-and-heat-site/
+.build/
+.swiftpm/
+*.p12
+*.key
+*.pem
+.env
+.env.*
+__pycache__/

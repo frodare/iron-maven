@@ -1,0 +1,217 @@
+<div id="cookCanvas">
+<style>
+#cookCanvas{container-type:inline-size;--bg:light-dark(#edf2f0,#0b1415);--plot:light-dark(#fbfdfc,#101c1d);--box:light-dark(#fff,#192728);--text:light-dark(#112424,#f2f8f6);--secondary:light-dark(#546866,#a0b5b2);--edge:light-dark(#d8e2df,#293b3b);--a:light-dark(#007c65,#52e2b6);--b:light-dark(#b64b0e,#ffa264);--c:light-dark(#6045c2,#bb9eff);--air:light-dark(#006d9f,#68cfff);--set:light-dark(#916600,#f9d572);font:14px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--text);font-variant-numeric:tabular-nums}
+#cookCanvas *{box-sizing:border-box;min-width:0}
+#cookCanvas .window{background:var(--plot);display:flex;flex-direction:column;min-height:100dvh}
+#cookCanvas .layout{flex:1;display:grid;grid-template-columns:var(--rail,188px) minmax(0,1fr)}
+#cookCanvas b{font-weight:600}
+#cookCanvas small,#cookCanvas .sample,#cookCanvas footer{font-size:12px;color:var(--secondary)}
+#cookCanvas .row,#cookCanvas .session,#cookCanvas .key,#cookCanvas .sample,#cookCanvas footer,#cookCanvas .timerform{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#cookCanvas .timerform[hidden]{display:none}
+#cookCanvas button,#cookCanvas input{font:inherit;color:inherit;background:none;padding:0;border:none;border-radius:0}
+#cookCanvas button{cursor:pointer}
+#cookCanvas button:hover{color:var(--text);text-decoration:underline;text-underline-offset:4px}
+#cookCanvas input{padding:5px;background:var(--edge);border-radius:4px;width:64px}
+#cookCanvas aside{display:grid;grid-template-rows:repeat(4,1fr);padding:0}
+#cookCanvas .probe{position:relative;display:flex;flex-direction:column;justify-content:center;padding:12px 14px 12px 20px;gap:7px;transition:background .2s}
+#cookCanvas .probe+.probe{border-top:1px solid var(--edge)}
+#cookCanvas .probe:hover,#cookCanvas .probe.chosen{background:linear-gradient(to left,color-mix(in srgb,var(--tone) 9%,transparent),transparent)}
+#cookCanvas .meter{position:absolute;right:0;top:0;bottom:0;width:5px;background:var(--edge);display:flex;align-items:end}
+#cookCanvas .meter i{display:block;width:100%;background:var(--tone)}
+#cookCanvas .probe+.probe .meter{top:-1px}
+#cookCanvas .select{display:block;text-align:left;font-size:16px;font-weight:640}
+#cookCanvas .select span{font-size:14px;font-weight:400;color:var(--secondary);overflow-wrap:anywhere}
+#cookCanvas .numbers{display:flex;align-items:flex-start;gap:5px;flex-wrap:wrap}
+#cookCanvas .temp,#cookCanvas .reading{font-size:clamp(36px,4.8cqw,46px);line-height:1.05;font-weight:580;letter-spacing:-1.7px;color:var(--tone)}
+#cookCanvas .goal{color:var(--secondary);display:inline-flex;align-items:center;gap:4px;font-weight:540;font-size:14px;line-height:1.2;padding-top:3px;white-space:nowrap}
+#cookCanvas .bull{display:inline-block;width:18px;height:18px;background:radial-gradient(circle,currentColor 0 1.5px,transparent 1.8px 5px,currentColor 5.4px 6.6px,transparent 7px);position:relative}
+#cookCanvas .bull:before,#cookCanvas .bull:after{content:"";position:absolute;inset:0;background:linear-gradient(currentColor 0 5px,transparent 5px 13px,currentColor 13px) center / 1.6px 100% no-repeat}
+#cookCanvas .bull:after{transform:rotate(90deg)}
+#cookCanvas .probeHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#cookCanvas .battery{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--secondary);white-space:nowrap}
+#cookCanvas .cell{display:inline-flex;position:relative;width:17px;height:10px;border:1px solid currentColor;border-radius:2.5px;padding:1px}
+#cookCanvas .cell:after{content:"";position:absolute;left:17px;top:2px;height:4px;width:1.5px;border-radius:1px;background:currentColor}
+#cookCanvas .cell i{display:block;background:currentColor;border-radius:1px}
+#cookCanvas .probe .numbers{flex-direction:column;gap:7px}
+#cookCanvas .zones{display:flex;flex-wrap:wrap;gap:5px 2px;justify-content:space-between;width:100%;color:var(--secondary);font-size:11px}
+#cookCanvas .zones span{display:flex;flex-direction:column;gap:1px;text-align:left}
+#cookCanvas .zones em{font-size:10px;font-style:normal}
+#cookCanvas .zones b{font-size:11px;color:var(--text);font-weight:480}
+#cookCanvas .probe .goal{gap:6px;padding:4px 0;font-size:15px;color:var(--text)}
+#cookCanvas .probe .goal .bull{color:var(--tone)}
+#cookCanvas .average .goal{padding:0;gap:5px}
+#cookCanvas .edit{display:flex;align-items:center;gap:6px}
+#cookCanvas .canvas{display:flex;flex-direction:column;padding:13px 23px 14px 17px;gap:15px}
+#cookCanvas .foodRows{display:contents}
+#cookCanvas .foodRows>.probe:first-child{border-top:1px solid var(--edge)}
+#cookCanvas .average{border-right:5px solid var(--edge);font-size:16px}
+#cookCanvas .average .goal .bull{color:var(--set)}
+#cookCanvas .average .zones{max-width:143px}
+#cookCanvas .average .zones em{font-size:11px}
+#cookCanvas .average .zones b{font-size:12px}
+#cookCanvas .chartHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#cookCanvas .key .thin{border-top:1px solid var(--air);opacity:.65}
+#cookCanvas .ranges{display:flex;flex-wrap:wrap;gap:0 17px;color:var(--secondary);font-size:13px;margin-top:0}
+#cookCanvas .ranges button{padding:6px 0;border-bottom:2px solid transparent}
+#cookCanvas .ranges button[aria-pressed=true]{color:var(--text);border-bottom-color:currentColor;font-weight:610}
+#cookCanvas .session{justify-content:flex-end;color:var(--secondary);font-size:12px;gap:12px;margin-bottom:0}
+#cookCanvas .session button{color:var(--text);font-weight:550}
+#cookCanvas .average .reading{color:var(--air);font-size:clamp(36px,4.8cqw,46px)}
+#cookCanvas .average .goal{color:var(--set)}
+#cookCanvas .key{color:var(--secondary);font-size:12px;gap:14px}
+#cookCanvas .key i{display:inline-block;vertical-align:middle;border-top:2px solid var(--air);width:20px;margin-right:6px}
+#cookCanvas .key .dash{border-top:2px dashed var(--set)}
+#cookCanvas .plot{position:relative;flex:1;min-height:310px}
+#cookCanvas .plot svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:pan-y;cursor:crosshair}
+#cookCanvas .sample{gap:6px 15px;min-height:24px}
+#cookCanvas .sample span{white-space:nowrap}
+#cookCanvas footer{gap:10px;padding:13px 20px;border-top:1px solid var(--edge)}
+#cookCanvas .push{flex:1}
+#cookCanvas .pellets{width:42px;height:5px;border-radius:4px;background:linear-gradient(90deg,var(--a) 66%,var(--edge) 66%)}
+@container(max-width:790px){#cookCanvas .layout{grid-template-columns:164px 1fr}#cookCanvas .probe{padding-left:13px}#cookCanvas .canvas{padding:14px}#cookCanvas .ranges{gap:10px}#cookCanvas .average .reading{font-size:29px}#cookCanvas .session{gap:7px}#cookCanvas .goal{font-size:13px}}
+@container(max-width:700px){#cookCanvas .layout{display:flex;flex-direction:column}#cookCanvas aside{grid-template-columns:repeat(2,1fr);grid-template-rows:auto}#cookCanvas .probe+.probe{border-top:0}#cookCanvas .probe+.probe .meter{top:0}#cookCanvas .canvas{flex:1;border-top:1px solid var(--edge)}#cookCanvas .probe{padding:15px 10px}#cookCanvas .meter{width:3px}#cookCanvas .select,#cookCanvas .select span{font-size:13px}#cookCanvas .temp{font-size:clamp(24px,6cqw,34px)}#cookCanvas .plot{min-height:255px}}
+@container(max-width:525px){#cookCanvas .ranges{width:100%}#cookCanvas .session{justify-content:space-between}#cookCanvas .ranges{justify-content:space-between;margin-top:5px}#cookCanvas .key{gap:7px;justify-content:space-between}#cookCanvas footer{padding:10px}#cookCanvas .probe{padding:12px 7px}#cookCanvas .goal{font-size:12px}#cookCanvas .numbers{gap:3px}#cookCanvas .edit{flex-wrap:wrap}}
+@container(max-width:450px){#cookCanvas .zones{justify-content:flex-start;gap:4px}#cookCanvas .probe .goal{font-size:13px}#cookCanvas .probeHead{flex-direction:column;align-items:flex-start}}
+@container(max-width:700px){#cookCanvas .foodRows>.probe:first-child{border-top:0}#cookCanvas .foodRows>.probe:nth-child(n+2){border-top:1px solid var(--edge)}#cookCanvas .average{border-right-width:3px}#cookCanvas .session{flex-wrap:wrap}}
+</style>
+<div class="window">
+<div class="layout">
+<aside aria-label="Grill and food temperatures">
+<div class="probe average" style="--tone:var(--air)">
+<b>Grill average</b>
+<span class="reading" id="ccAvg"></span>
+<div class="zones"><span><em>Grill</em><b>247°</b></span><span><em>P1</em><b>242°</b></span><span><em>P2</em><b>254°</b></span></div>
+<span class="goal" aria-label="Grill setpoint 250 degrees"><i class="bull" aria-hidden="true"></i>250°</span>
+</div>
+<div class="foodRows"></div>
+</aside>
+<div class="canvas">
+<div class="chartHead">
+<div class="ranges" aria-label="History range"><button data-range="15">15m</button><button data-range="30">30m</button><button data-range="60">1 hour</button><button data-range="120">Full cook</button></div>
+<div class="key"><span><i></i>Average</span><span><i class="thin"></i>Ambient</span><span><i class="dash"></i>Setpoint</span></div>
+</div>
+<div class="plot"><svg role="img" aria-label="One hour of simulated food temperatures, grill average and setpoint"></svg></div>
+<div class="sample"></div>
+</div>
+</div>
+<footer><b>Ironwood 885</b><span>Pellets 66%</span><span class="pellets"></span><span>P2 base 82%</span><span class="push"></span><div class="session"><small>Demo · °F</small><span>Elapsed <b>2h 00m</b></span><button data-timer>＋ Timer</button><form class="timerform" hidden><input type="number" required min="1" max="720" value="15" aria-label="Timer minutes"> min <button>Start</button></form></div></footer>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('cookCanvas'),q=s=>root.querySelector(s),svg=q('svg'),rails=q('.foodRows'),timer=q('[data-timer]'),form=q('.timerform')
+const foods=['P1','P2','Grill'],names=['Chicken','Turkey','Roast'],duration=120,color=['var(--a)','var(--b)','var(--c)'],last=[152,144,138],air=[247,242,254]
+const temps=last.map((v,j)=>Array.from({length:duration+1},(_,i)=>v-(v-[62,55,48][j])*(1-i/duration)**[1.52,1.28,1.16][j]+Math.sin(i/3+j)*(1-i/duration)))
+const airs=air.map((v,j)=>Array.from({length:duration+1},(_,i)=>v+Math.min(0,Math.max(-25,(i-99)*3.1))+6*(Math.sin(i*.51)-Math.sin(duration*.51))-16*Math.exp(-((i-90)**2)/6)+2.5*(Math.sin(i*.49+j*2)-Math.sin(duration*.49+j*2))))
+const avg=airs[0].map((_,i)=>airs.reduce((s,a)=>s+a[i],0)/3)
+q('#ccAvg').textContent=avg[duration].toFixed(1)+'°'
+const state={range:duration,goals:[165,165,160],food:-1,end:0}
+function restore(v){
+ if(!v)return
+ if([15,30,60,duration].includes(v.range))state.range=v.range
+ if([-1,0,1,2].includes(v.food))state.food=v.food
+ if(Number.isFinite(v.end))state.end=v.end
+ if(Array.isArray(v.goals)&&v.goals.length===3&&v.goals.every(n=>Number.isInteger(n)&&n>=1&&n<=400))state.goals=v.goals.slice()
+}
+restore(window.openai?.widgetState?.modelContent)
+const save=()=>window.openai?.setWidgetState?.({modelContent:state,privateContent:null})?.catch(()=>{})
+const batteries=[88,74], internal=[[155,153,152,155,159],[144,145,147,150,153]]
+function tiles(){
+ rails.innerHTML=foods.map((f,i)=>{
+ const t=state.goals[i],label=f+(names[i]?' <span>('+names[i]+')</span>':'')
+ const progress=Math.min(100,100*last[i]/t)
+ const battery=batteries[i]==null?'':'<span class="battery" aria-label="'+f+' battery '+batteries[i]+' percent"><span class="cell" aria-hidden="true"><i style="width:'+batteries[i]+'%"></i></span>'+batteries[i]+'%</span>'
+ const zones=internal[i]?'<div class="zones" role="group" aria-label="Internal temperatures">'+internal[i].map((value,j)=>'<span><em>S'+(j+1)+'</em><b>'+value+'°</b></span>').join('')+'</div>':''
+ return '<div class="probe '+(state.food===i?'chosen':'')+'" style="--tone:'+color[i]+'">'+
+ '<div class="probeHead"><button class="select" aria-pressed="'+(state.food===i)+'" data-food="'+i+'">'+label+'</button>'+battery+'</div>'+
+ '<div class="numbers"><button class="temp" aria-label="Highlight '+f+' history" data-food="'+i+'">'+last[i]+'°</button>'+zones+
+ '<div class="targetSlot"><button class="goal" aria-label="Edit '+f+' target, '+t+' degrees" data-edit="'+i+'"><i class="bull" aria-hidden="true"></i>'+t+'°</button></div></div>'+
+ '<div class="meter" role="meter" aria-label="'+f+' progress" aria-valuenow="'+Math.round(progress)+'" aria-valuemin="0" aria-valuemax="100"><i style="height:'+progress+'%"></i></div></div>'
+ }).join('')
+}
+const clock=i=>i===duration?'6:00 pm':(4+Math.floor(i/60))+':'+String(i%60).padStart(2,'0')
+function sample(i){
+ q('.sample').innerHTML='<small>'+clock(i)+'</small>'+foods.map((f,j)=>'<span style="color:'+color[j]+'">'+f+' <b>'+Math.round(temps[j][i])+'°</b></span>').join('')+'<span style="color:var(--air)">Avg <b>'+avg[i].toFixed(1)+'°</b></span>'+'<small>Grill / P1 / P2 · '+airs.map(a=>Math.round(a[i])+'°').join(' / ')+'</small>'
+}
+let project
+function chart(){
+ const w=svg.clientWidth,h=svg.clientHeight
+ if(!w||!h)return
+ const left=37,right=w-13,top=15,bottom=h-29,start=duration-state.range
+ const goal=state.goals[state.food],lo=Math.min(goal??40,start===0?40:80),hi=Math.max(280,(goal??0)+10)
+ const x=i=>left+(i-start)/state.range*(right-left),y=n=>bottom-(bottom-top)*(n-lo)/(hi-lo)
+ const path=(d,c,weight=1,dash='',alpha=1)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+weight+'" stroke-dasharray="'+dash+'" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="'+alpha+'"/>'
+ const text=(a,b,t,anchor='end',c='var(--secondary)')=>'<text x="'+a+'" y="'+b+'" fill="'+c+'" font-size="11" text-anchor="'+anchor+'">'+t+'</text>'
+ let html=''
+ const step=hi>300?50:40
+ for(let n=Math.ceil(lo/step)*step;n<=hi;n+=step)html+=path('M'+left+' '+y(n)+'H'+right,'var(--edge)')+text(left-7,y(n)+4,n+'°')
+ const ticks=w>570?6:w>380?4:3
+ for(let j=0;j<=ticks;j++){
+ const n=start+Math.round(state.range*j/ticks)
+ html+=text(x(n),h-6,clock(n),j===0?'start':j===ticks?'end':'middle')
+ }
+ const curve=a=>a.slice(start).map((v,i)=>(i?'L':'M')+x(start+i)+' '+y(v)).join(' ')
+ const max=avg.map((_,i)=>Math.max(...airs.map(a=>a[i]))),min=avg.map((_,i)=>Math.min(...airs.map(a=>a[i])))
+ html+='<path fill="var(--air)" opacity=".055" d="'+curve(max)+min.slice(start).reverse().map((n,j)=>'L'+x(duration-j)+' '+y(n)).join(' ')+'Z"/>'
+ airs.forEach((a,i)=>{html+=path(curve(a),color[[2,0,1][i]],1.2,'',.62)})
+ html+=path(curve(avg),'var(--air)',3.3)+path('M'+left+' '+y(start<90?225:250)+(start<90?'H'+x(90)+'V'+y(250):'')+'H'+right,'var(--set)',1.8,'6 5')
+ if(goal){
+ const cy=y(goal)<32?y(goal)+16:y(goal)-10
+ html+=path('M'+left+' '+y(goal)+'H'+right,color[state.food],1.4,'4 5')+text(right-3,cy+4,goal+'°','end',color[state.food])
+ html+='<g transform="translate('+(right-40)+' '+cy+')" stroke="'+color[state.food]+'" fill="none"><circle r="5"/><path d="M-7 0H-3M3 0H7M0 -7V-3M0 3V7"/><circle r="0.7"/></g>'
+ }
+ temps.forEach((a,j)=>{
+ const opacity=state.food<0||j===state.food?1:.17
+ html+=path(curve(a),color[j],j===state.food?3.5:2.7,'',opacity)+'<circle cx="'+right+'" cy="'+y(a[duration])+'" r="3.5" fill="'+color[j]+'" opacity="'+opacity+'"/>'
+ })
+ svg.innerHTML=html+'<g id="ccHover"></g>'
+ svg.setAttribute('aria-label',state.range+' minutes of simulated food and grill temperatures. Blue shading spans the lowest and highest ambient readings.')
+ project=px=>{
+ const i=start+Math.round(Math.min(1,Math.max(0,(px-left)/(right-left)))*state.range)
+ q('#ccHover').innerHTML=path('M'+x(i)+' '+top+'V'+bottom,'var(--secondary)',1,'2 4')+[...temps,avg].map((a,j)=>'<circle cx="'+x(i)+'" cy="'+y(a[i])+'" r="4" fill="'+(color[j]||'var(--air)')+'" stroke="var(--plot)" stroke-width="1.5"/>').join('')
+ sample(i)
+ }
+ sample(duration)
+}
+function tick(){
+ const n=Math.max(0,Math.ceil((state.end-Date.now())/1000))
+ const value=state.end?(n?Math.floor(n/60)+':'+String(n%60).padStart(2,'0')+' ×':'Timer done ×'):'＋ Timer'
+ if(timer.textContent!==value)timer.textContent=value
+}
+function draw(){
+ tiles();chart();tick()
+ root.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.range===state.range)))
+}
+svg.onpointermove=e=>project?.(e.clientX-svg.getBoundingClientRect().left)
+svg.onpointerleave=()=>{if(q('#ccHover'))q('#ccHover').innerHTML='';sample(duration)}
+root.onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ const d=b.dataset
+ if('range' in d)state.range=+d.range
+ else if('food' in d)state.food=state.food===+d.food?-1:+d.food
+ else if('edit' in d){
+ const i=+d.edit,p=b.parentElement
+ p.innerHTML='<form class="edit"><input aria-label="'+foods[i]+' target in °F" type="number" min="1" max="400" required value="'+state.goals[i]+'"><button>Set</button></form>'
+ p.querySelector('input').select()
+ p.querySelector('form').onsubmit=ev=>{ev.preventDefault();state.goals[i]=p.querySelector('input').valueAsNumber;state.food=i;draw();save()}
+ return
+ }else if('timer' in d){
+ if(state.end)state.end=0
+ else{form.hidden=!form.hidden;if(!form.hidden)form.querySelector('input').focus();return}
+ }else return
+ draw();save()
+}
+root.onkeydown=e=>{if(e.key==='Escape'){form.hidden=true;tiles()}}
+form.onsubmit=e=>{e.preventDefault();state.end=Date.now()+form.querySelector('input').valueAsNumber*60000;form.hidden=true;tick();save()}
+draw()
+setInterval(tick,1000)
+new ResizeObserver(chart).observe(svg)
+window.addEventListener('openai:set_globals',e=>{restore(e.detail?.globals?.widgetState?.modelContent);draw()})
+if(globalThis.Tweak){
+ const prefs={rail:188}
+ const tweak=new Tweak({container:root,onChange:()=>root.querySelector('.window').style.setProperty('--rail',prefs.rail+'px')})
+ tweak.addSlider(prefs,'rail',{label:'Food tile width',min:175,max:230,unit:'px'})
+}
+})()
+</script>
+</div>

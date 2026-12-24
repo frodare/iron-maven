@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101817">
+<title>P2 Monitor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101817;color:#f1f5ed;font:16px/1.55 system-ui}main{width:min(940px,92%);margin:6vh auto}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+b,small{font:600 13px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:#99e6c0}
+h1{font-size:clamp(32px,6vw,56px);letter-spacing:-.05em;margin:.1em 0}
+button,input{font:inherit;color:inherit;border:1px solid #48605a;border-radius:12px;background:#162523;padding:10px 16px}
+button{cursor:pointer}button:disabled{opacity:.55;cursor:default}#connect{background:#99e6c0;color:#101817;font-weight:bold}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+article,details{background:#192624;border:1px solid #30413d;border-radius:18px;padding:clamp(16px,3vw,32px)}
+output{display:block;font:500 clamp(42px,8vw,84px)/1.6 system-ui;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+p,span{color:#b7c8c4}summary{cursor:pointer}input{width:100%;margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;color:#acd8c5}
+@media(max-width:600px){section{grid-template-columns:1fr}}
+</style>
+<main>
+<header><b>ThermoMaven / WT02</b><button id="unit">°F ⇄ °C</button></header>
+<h1>P2 Monitor</h1><p><a style="color:#99e6c0" href="cloud.html">Try the Wi-Fi probe test →</a></p>
+<nav><span id="status" role="status">Waiting for Bluetooth</span><button id="connect">Choose P2</button></nav>
+<section>
+<article><small>Channel 01</small><output>—</output><span>Waiting for data</span></article>
+<article><small>Channel 02</small><output>—</output><span>Waiting for data</span></article>
+</section>
+<p>Experimental Bluetooth test. After cooking, use Chrome near the base and choose your P2. Match each channel to the base display before assigning probe numbers. Keep using the base for alarms.</p>
+<details open><summary>Connection details</summary>
+<p>Standard Bluetooth temperature services are included. If the base advertises a custom service, enter its UUID before connecting. Custom notifications appear as raw bytes only.</p>
+<label>Optional service UUIDs<input id="extra" placeholder="Space or comma separated" autocomplete="off"></label>
+<div id="streams"></div><pre id="log"></pre></details>
+</main>
+<script src="monitor.js"></script>
+</html>

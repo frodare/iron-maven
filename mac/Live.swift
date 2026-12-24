@@ -1,0 +1,202 @@
+import SwiftUI
+import Network
+import CryptoKit
+import Security
+
+final class NoRedirect: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session:URLSession,task:URLSessionTask,willPerformHTTPRedirection response:HTTPURLResponse,newRequest request:URLRequest,completionHandler:@escaping (URLRequest?)->Void) {completionHandler(nil)}
+}
+
+@MainActor final class Monitor: ObservableObject {
+    @Published var status="Sign in to listen for P2 reports"
+    @Published var signedIn=false
+    @Published var busy=false
+    @Published var readings=[Int:Reading]()
+    @Published var baseBattery:Int?
+    @Published var wifi:Int?
+    var histories=[Int:History]()
+    @Published var unit="?"
+    private var account=Account(region:"US")
+    private var socket:NWConnection?
+    private var mqtt:Subscriber?
+    private var heartbeat:Task<Void,Never>?
+    private var job:Task<Void,Never>?
+    private var retry:Task<Void,Never>?
+    private var delay=5
+    private var lastPacket=Date()
+    private let http:URLSession = {
+        let c=URLSessionConfiguration.ephemeral
+        #if P2_SIMULATION
+        c.protocolClasses=[MockAPI.self]
+        #endif
+        c.urlCache=nil
+        c.httpCookieStorage=nil
+        c.urlCredentialStorage=nil
+        c.timeoutIntervalForRequest=20
+        return URLSession(configuration:c,delegate:NoRedirect(),delegateQueue:nil)
+    }()
+    func clearConnection(){
+        retry?.cancel()
+        job?.cancel()
+        heartbeat?.cancel()
+        socket?.cancel()
+        socket=nil
+        mqtt=nil
+        readings=[:]
+        baseBattery=nil
+        wifi=nil
+        busy=false
+    }
+    func signOut(){
+        clearConnection()
+        account=Account(region:"US")
+        histories.removeAll()
+        signedIn=false
+        delay=5
+        unit="?"
+        status="Signed out"
+    }
+    func post(_ login:[String:String]?=nil) async throws -> JSON {
+        let (data,response)=try await http.data(for:account.request(login:login))
+        try Task.checkCancellation()
+        guard let http=response as? HTTPURLResponse, http.statusCode==200 else {
+            throw Problem("ThermoMaven request failed. Check your connection and account region.")
+        }
+        guard let result=try JSONSerialization.jsonObject(with:data) as? JSON,
+              String(describing:result["code"] ?? "")=="0", let obj=result["data"] as? JSON else {
+            throw Problem(login==nil ? "Certificate request declined. Sign out and sign in again." : "Sign-in declined. Check your region, email and password.")
+        }
+        return obj
+    }
+    func login(email:String,password:String,region:String){
+        clearConnection()
+        account=Account(region:region)
+        let body=["accountName":email.trimmingCharacters(in:.whitespacesAndNewlines),"accountPassword":md5(password),"deviceInfo":"P2 Monitor Mac"]
+        busy=true
+        status="Signing in…"
+        job=Task {
+            do {
+                let data=try await post(body)
+                guard let token=data["token"] as? String,!token.isEmpty else {throw Problem("No session returned.")}
+                account.token=token
+                if let u=(data["setting"] as? JSON)?["temperatureUnit"] as? String,["F","C"].contains(u.uppercased()){unit=u.uppercased()}
+                signedIn=true
+                job=nil
+                reconnect()
+            } catch {
+                if !Task.isCancelled {busy=false;status=error.localizedDescription;job=nil}
+            }
+        }
+    }
+    func reconnect(){
+        clearConnection()
+        guard signedIn else{return}
+        busy=true
+        status="Requesting MQTT certificate…"
+        job=Task {
+            do {
+                let info=try await post()
+                guard let client=info["clientId"] as? String, !client.isEmpty,
+                      let users=info["subTopics"] as? [String],
+                      let pass=info["p12Password"] as? String,
+                      let raw=info["p12Url"] as? String, let url=URL(string:raw),
+                      url.scheme=="https",url.user==nil,url.password==nil,
+                      ["file.iot.thermomaven.com","file.iot.thermomaven.de"].contains(url.host ?? ""),
+                      url.port==nil || url.port==443 else {throw Problem("Unexpected certificate response.")}
+                status="Loading client certificate…"
+                let (bytes,response)=try await http.data(from:url)
+                try Task.checkCancellation()
+                guard (response as? HTTPURLResponse)?.statusCode==200,bytes.count<1048576 else {throw Problem("Certificate download failed.")}
+                if let expected=info["p12Md5"] as? String,!expected.isEmpty,md5(bytes) != expected.lowercased(){throw Problem("Certificate integrity check failed.")}
+                let options=[kSecImportExportPassphrase as String:pass as Any,kSecImportToMemoryOnly as String:true] as CFDictionary
+                var items:CFArray?
+                let rc=SecPKCS12Import(bytes as CFData,options,&items)
+                guard rc==errSecSuccess,let entry=(items as? [JSON])?.first,
+                      let ref=entry[kSecImportItemIdentity as String],CFGetTypeID(ref as CFTypeRef)==SecIdentityGetTypeID(),
+                      let identity=sec_identity_create(ref as! SecIdentity) else {throw Problem("Cannot load client identity (\(rc)).")}
+                open(identity,client,users)
+            } catch {
+                if !Task.isCancelled {busy=false;status=(error as? Problem)?.localizedDescription ?? "Connection failed. Check Wi-Fi and retry."}
+            }
+        }
+    }
+    func open(_ identity:sec_identity_t,_ client:String,_ users:[String]){
+        let tls=NWProtocolTLS.Options()
+        sec_protocol_options_set_local_identity(tls.securityProtocolOptions,identity)
+        #if P2_SIMULATION
+        let c=Simulator.connection(tls)
+        #else
+        sec_protocol_options_set_tls_server_name(tls.securityProtocolOptions,account.broker)
+        let c=NWConnection(host:NWEndpoint.Host(account.broker),port:8883,using:NWParameters(tls:tls))
+        #endif
+        socket=c
+        mqtt=Subscriber(client:client,users:users)
+        status="Connecting to MQTT over TLS…"
+        lastPacket=Date()
+        c.stateUpdateHandler={ [weak self,weak c] state in
+            Task { @MainActor in
+                guard let self,let c,self.socket===c else{return}
+                switch state {
+                case .ready:
+                    self.send(c,MQTT.connect(client))
+                    self.listen(c)
+                case .failed,.waiting:self.dropped("MQTT unavailable")
+                default:break
+                }
+            }
+        }
+        c.start(queue:.main)
+        heartbeat=Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds:15_000_000_000)
+                guard !Task.isCancelled,let self,self.socket===c else{return}
+                if Date().timeIntervalSince(self.lastPacket)>38 {self.dropped("MQTT timed out");return}
+                if self.mqtt?.connected==true {self.send(c,Data([192,0]))}
+            }
+        }
+    }
+    func dropped(_ reason:String){
+        clearConnection()
+        let seconds=delay
+        delay=min(delay*2,120)
+        status="\(reason) · retrying in \(seconds)s"
+        retry=Task { [weak self] in
+            try? await Task.sleep(nanoseconds:UInt64(seconds)*1_000_000_000)
+            if !Task.isCancelled {self?.reconnect()}
+        }
+    }
+    func send(_ c:NWConnection,_ data:Data){
+        c.send(content:data,completion:.contentProcessed{ [weak self,weak c] error in
+            if error != nil {Task { @MainActor in
+                guard let self,let c,self.socket===c else{return}
+                self.dropped("Disconnected")
+            }}
+        })
+    }
+    func listen(_ c:NWConnection){
+        c.receive(minimumIncompleteLength:1,maximumLength:65536){ [weak self,weak c] data,_,done,error in
+            Task { @MainActor in
+                guard let self,let c,self.socket===c else{return}
+                if done || error != nil {self.dropped("Disconnected");return}
+                do{
+                    if let data {
+                        for packet in try self.mqtt?.receive(data) ?? [] {self.send(c,packet)}
+                        self.lastPacket=Date()
+                        if let session=self.mqtt {
+                            self.status=session.status
+                            self.baseBattery=session.baseBattery
+                            self.wifi=session.wifi
+                            for (i,r) in session.readings where r.fresh(Date()) {
+                                self.histories[i,default:History()].record(r)
+                            }
+                            self.readings=session.readings
+                            self.busy = !session.connected
+                            if session.reports>0 {self.delay=5}
+                        }
+                    }
+                    self.listen(c)
+                } catch {self.clearConnection(); self.status=error.localizedDescription}
+            }
+        }
+    }
+}

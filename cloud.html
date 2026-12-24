@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; connect-src https://api.iot.thermomaven.com https://api.iot.thermomaven.de; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P2 • Wi-Fi test</title>
+<style>
+*{box-sizing:border-box}body{background:#101817;color:#f5faf7;font:16px/1.55 system-ui;margin:0}
+main{max-width:700px;width:91%;margin:6vh auto}small,a{color:#99e6c0}small{letter-spacing:.14em;font-weight:700}
+h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.05em;margin:.18em 0}p,label{color:#c0d0cb}
+form,section{background:#192624;border:1px solid #364d46;border-radius:20px;padding:24px;margin:20px 0}
+input,select,button{font:inherit;padding:12px;border:1px solid #48605a;border-radius:10px;background:#101817;color:inherit}
+input,select{display:block;width:100%;margin:5px 0 16px}button{background:#99e6c0;color:#101817;font-weight:650;cursor:pointer}button:disabled{opacity:.5}
+#status{font-weight:600;color:#99e6c0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 monospace}
+#results:empty{display:none}#results{font-size:20px;font-weight:600;white-space:pre-line}
+</style>
+<main>
+<small>THERMOMAVEN / P2</small>
+<h1>Wi-Fi probe test</h1>
+<p>Sign in directly to ThermoMaven from this browser. This unofficial test may sign your phone out. During a cook, use a separate account with a shared P2 or wait until you're done.</p>
+<form id="login" autocomplete="off">
+<label>Account region<select id="region"><option value="US">United States</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="NZ">New Zealand</option><option value="GB">United Kingdom</option><option value="DE">Germany</option><option value="FR">France</option><option value="IT">Italy</option><option value="ES">Spain</option></select></label>
+<label>ThermoMaven email<input type="email" id="email" required autocomplete="off"></label>
+<label>Password<input type="password" id="password" required autocomplete="off"></label>
+<button id="submit" disabled>Sign in &amp; check both probes</button>
+</form>
+<section>
+<div role="status" id="status">Loading local scripts…</div>
+<div id="results"></div><pre id="report"></pre>
+<details open><summary>Device fields · names and types only</summary><pre id="schema"></pre></details>
+<p id="storage"></p><button id="retry" hidden>Check again</button> <button id="stop" hidden>Sign out of this tab</button>
+</section>
+<p>The page sends a password hash to ThermoMaven over HTTPS. This tab remembers your session token across refreshes. It does not save your password or its hash. Sign out here to remove the token. It checks owned and shared devices every 15 seconds for up to one minute if temperature fields appear. No cook commands are sent.</p>
+<a href="index.html">Bluetooth test</a>
+</main>
+<script src="md5.js"></script><script src="cloud.js"></script></html>
