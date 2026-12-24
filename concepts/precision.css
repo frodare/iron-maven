@@ -1,0 +1,81 @@
+nav{background:#090e1b}
+nav button[aria-pressed=true]{background:#c3e7ff;color:#061020}
+#app{--bg:#050a17;--rail:#122649;--air:#59ceff;--a:#55f3bd;--b:#ff95ca;--c:#baa1ff;--edge:#243654;--muted:#a2b6d2;--set:#ffcb70;--accent:var(--air);background:radial-gradient(ellipse at 5% 0%,var(--rail),transparent 75%),var(--bg)}
+#app.needle{--rail:#282a3d;--bg:#090e1d;--b:#ff8f80;--edge:#353953}
+#app.pilot{--rail:#102f46;--b:#ffa475}
+#app.margin{--rail:#102444;--b:#ff977f}
+#app.spread{--rail:#261e50;--edge:#37325d}
+aside,footer{background:linear-gradient(110deg,#27416a25,transparent)}
+.layout{grid-template-columns:clamp(206px,25cqw,270px) 1fr}
+#app article{padding:6px 14px;gap:5px;justify-content:center}
+.head button,.value,.gap b{color:var(--tone)}
+.head small{font-size:12px}
+.gauge{display:block;width:100%;font:10px var(--mono)}
+.arch{display:grid;justify-items:center}
+.arch>*{grid-area:1/1}
+.arch svg.gauge{height:clamp(77px,calc(25dvh - 119px),127px)}
+.reading,.metrics,.key,.gap{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.value{font-size:clamp(28px,4cqw,42px);line-height:1;font-weight:650;letter-spacing:-.05em}
+#app .arch .reading{flex-direction:column;justify-content:end;gap:3px;padding-bottom:1px;z-index:1}
+#app .arch .value{font-size:clamp(23px,calc(4dvh - 5px),34px)}
+#app .set{gap:4px;font-size:13px}
+#app .set svg{width:14px;height:14px;color:var(--set)}
+.metrics,.key,.sample{font:11px var(--mono);color:var(--muted)}
+.metrics b{color:var(--ink);font-weight:500}
+.sensors{max-width:none}
+.sensors span{font-size:11px;gap:1px}
+.sensors small{font-size:9px}
+.key{flex-wrap:wrap;font-size:10px}
+.key span:nth-child(2){color:var(--set)}
+#app:is(.needle,.margin) .layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.needle aside{grid-template-columns:repeat(4,1fr);grid-template-rows:auto}
+#app.needle article{padding:13px;border:0;border-right:1px solid var(--edge);gap:8px}
+.needle .gauge{height:clamp(80px,11cqw,140px)}
+.pilot .layout,.spread .layout{grid-template-columns:clamp(233px,29cqw,310px) 1fr}
+.pilot aside{grid-template-rows:auto repeat(3,1fr)}
+#app .hero{padding:15px;gap:10px}
+#app .hero .gauge{height:clamp(114px,15cqw,158px)}
+#app .hero .value{font-size:37px}
+#app .hero .set{font-size:16px}
+#app .hero .reading{gap:7px}
+.margin aside{grid-template-rows:repeat(4,auto)}
+#app.margin article{display:grid;align-items:center;grid-template-columns:1.15fr .6fr .54fr 1.7fr .76fr 1.42fr;gap:14px;padding:9px 17px}
+.margin .value{font-size:25px;text-align:left}
+.margin .metrics{display:grid;gap:2px}
+.margin .head{gap:2px 6px}
+.margin .battery{margin:0}
+.margin .gap{font:12px var(--mono)}
+.margin .gap b{min-width:45px;text-align:right}
+#app.spread article{gap:8px}
+.spread .gauge{height:46px}
+@container(max-width:730px){
+#app article,#app.needle article,#app .hero{padding:9px 10px;gap:6px}
+#app .metrics{font-size:10px}
+#app .arch svg.gauge,#app .hero svg.gauge{height:82px}
+#app .arch .value,#app .hero .value{font-size:23px}
+#app .value{font-size:25px}
+#app .set,#app .hero .set{font-size:12px}
+#app .hero{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.hero .arch{grid-area:1/1/4/2}
+#app.pilot article:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+#app .key{justify-content:center;gap:4px 12px}
+#app.margin aside{grid-template-columns:1fr}
+#app.margin article{grid-template-columns:1.2fr .9fr 1.6fr;padding:7px 10px;gap:4px 10px}
+.margin .gap{grid-area:1/3}
+.margin .metrics{grid-area:2/1;font-size:10px}
+.margin .sensors{grid-area:2/3}
+.margin .head{gap:2px 5px}
+.margin .value{font-size:22px}
+#app .sensors span{font-size:10px}
+#app .head{gap:3px}
+#app .battery{font-size:9px}
+#app .sample{line-height:1.4}
+}
+.arch .gauge{font-size:12px}
+@container(max-width:730px){
+#app.sweep article{padding-block:6px;gap:4px}
+#app.needle .gauge{height:72px}
+#app.needle article{padding-block:6px;gap:4px}
+#app.spread article{padding-block:6px;gap:5px}
+#app.spread .gauge{height:36px}
+}

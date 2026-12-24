@@ -34,7 +34,7 @@ let scrub
 function chart(){
  const w=svg.clientWidth,h=svg.clientHeight
  if(w<100||h<100)return
- const small=w<490,scope=['scope','hud','analog'].includes(state.design),ember=state.design==='ember',flight=state.design==='flight'||!!window.flightRail
+ const small=w<490,scope=['scope','hud','analog','needle','margin'].includes(state.design),ember=state.design==='ember',flight=state.design==='flight'||!!window.flightRail
  const start=120-state.range,L=34,R=w-(small?9:58),H=h-28
  const x=i=>L+(R-L)*(i-start)/state.range
  const target=state.targets[state.pick]
