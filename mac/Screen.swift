@@ -10,12 +10,24 @@ final class FormState:ObservableObject {
     @Published var grillEmail=""
     @Published var grillPassword=""
     @Published var demoTime:Date?
+    var didLaunchDemo=false
 }
 struct Screen:View {
     @StateObject var grill=WiFire()
     @StateObject var monitor=Monitor()
     @StateObject var form=FormState()
     var body:some View {
+        #if SWEEP
+        if monitor.signedIn {
+            SweepView(monitor:monitor,grill:grill,form:form)
+                .frame(minWidth:740,minHeight:610).preferredColorScheme(.dark)
+                .sheet(isPresented:$form.showGrill){GrillLogin(grill:grill,form:form)}
+        } else { dashboard }
+        #else
+        dashboard
+        #endif
+    }
+    var dashboard:some View {
         VStack(alignment:.leading,spacing:14) {
             HStack {
                 Image(systemName:"thermometer.medium").foregroundStyle(.mint)
@@ -99,7 +111,8 @@ struct Screen:View {
          .background(Color(red:0.052,green:0.092,blue:0.09)).preferredColorScheme(.dark)
          .sheet(isPresented:$form.showGrill){GrillLogin(grill:grill,form:form)}
          .onAppear {
-             if CommandLine.arguments.contains("--demo") && !monitor.signedIn {
+             if CommandLine.arguments.contains("--demo") && !monitor.signedIn && !form.didLaunchDemo {
+                 form.didLaunchDemo=true
                  let now=Date()
                  form.demoTime=now
                  monitor.demo(now);grill.demo(now);form.mode=3
@@ -110,7 +123,7 @@ struct Screen:View {
 #if !P2_PREVIEW
 @main struct P2App:App {
     var body:some Scene {
-        Window("P2 Dashboard",id:"p2"){Screen()}.defaultSize(width:1050,height:830)
+        Window(Bundle.main.object(forInfoDictionaryKey:"CFBundleName") as? String ?? "P2 Dashboard",id:"p2"){Screen()}.defaultSize(width:1050,height:830)
             .windowResizability(.contentMinSize)
     }
 }

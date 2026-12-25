@@ -8,6 +8,8 @@ struct GrillSample {
     let setpoint:Double?
     let unit:String
     let pellets:Int?
+    var food:Double?
+    var foodTarget:Double?
     func convert(_ value:Double?,to scale:String)->Double? {
         guard let value,["C","F"].contains(scale),["C","F"].contains(unit) else{return nil}
         if scale==unit {return value}
@@ -31,8 +33,11 @@ struct GrillSample {
             guard let raw=s[key],let n=Double(String(describing:raw)),(-100...1000).contains(n),key != "set" || n>0 else{return nil}
             return n
         }
+        let plugged=(s["probe_con"] as? NSNumber)?.boolValue == true
+        let target=degrees("probe_set") ?? 0
         return GrillSample(date:date,pit:degrees("grill"),setpoint:degrees("set"),unit:unit,
-                           pellets:enabled ? percent(s["pellet_level"]):nil)
+                           pellets:enabled ? percent(s["pellet_level"]):nil,
+                           food:plugged ? degrees("probe"):nil,foodTarget:plugged && target>0 ? target:nil)
     }
 }
 

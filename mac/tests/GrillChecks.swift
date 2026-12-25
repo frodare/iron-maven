@@ -26,6 +26,10 @@ import Foundation
         precondition(offline==nil)
         let c=GrillSample.parse(["status":["units":0,"grill":100,"set":120]],now:now)!
         precondition(c.convert(c.pit,to:"F")==212 && c.pellets==nil)
+        for con in [0,1] {
+            let sample=GrillSample.parse(["status":["probe_con":con,"probe":145,"probe_set":165,"units":1]],now:now)!
+            precondition(sample.food == (con==1 ? 145:nil) && sample.foodTarget == (con==1 ? 165:nil))
+        }
         var h=History()
         h.record(Reading(internalTemp:153,ambient:nil,received:now))
         let plot=CookPlot(histories:[1:h,2:h],samples:history,unit:"F").traces()

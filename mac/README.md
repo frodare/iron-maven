@@ -53,3 +53,13 @@ swiftc -target arm64-apple-macos15 -D P2_PREVIEW mac/{Live,Protocol,Dashboard,Wi
 /tmp/p2grillchecks
 bash mac/tests/preview.sh
 ```
+
+## Sweep
+
+Run `bash mac/build-sweep.sh` from the repository root to build the separate Sweep.app on Apple Silicon with macOS 15 or newer. Launch with `open Sweep.app --args --demo` for a paused sample cook. For a browser-only preview, open `sweep/index.html`. The browser preview always uses sample data.
+
+Select Exit demo to sign into ThermoMaven, then Connections to link Traeger. Sign-ins, gauge names, local targets, trace visibility and timers are session-only. Clearing the local target and applying restores the device value. The app never sends a temperature or cook command. A timer is a visual countdown while the app is open.
+
+Choose a gauge for its history and settings. Click the graph to expand. Home returns to all four gauges. Back to gauge restores the focused settings. Pit average uses the available fresh ambient readings, with span showing the difference between the hottest and coolest. The white dot represents the prior reading approximately 15 minutes ago. ETA extrapolates that change and is only an estimate. Use the device alarms for cooking.
+
+Run `bash mac/tests/sweep.sh` to rebuild and exercise the packaged WebKit UI with local fixtures. Live account access is unnecessary.

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Sweep</title>
+<link rel="stylesheet" href="../concepts/style.css"><link rel="stylesheet" href="../concepts/precision.css"><link rel="stylesheet" href="sweep.css">
+<main id="frame"><div id="app" class="sweep">
+<header hidden><button id="home">‹ Home</button><strong id="title"></strong><button id="back" hidden>Back to gauge</button></header>
+<div class="layout">
+<aside aria-label="Gauges"></aside>
+<div id="settings" hidden>
+<div id="focus"></div>
+<form id="edit">
+<label>Display name<input id="name" maxlength="22" placeholder="Optional"></label>
+<label id="targetLabel">Local target <span id="scale"></span><input id="goal" type="number" step="0.1" min="0" max="1000" placeholder="Use device setting"></label>
+<div id="device"></div>
+<label class="check"><input type="checkbox" id="details"> <span id="option"></span></label>
+<button class="apply">Apply</button>
+<small>Local to this session. No commands are sent to the grill or probes.</small>
+</form>
+</div>
+<section>
+<div class="tools"><div class="ranges"><button data-time="15">15m</button><button data-time="30">30m</button><button data-time="60">1h</button><button data-time="0">Full cook</button></div>
+<button id="expand">⛶ Full screen</button></div>
+<div id="legend"></div>
+<div class="plot" role="button" tabindex="0" aria-label="Expand chart"><svg role="img" aria-label="Temperature history"></svg></div>
+<div class="sample"></div>
+<div class="key"><span>White dot · 15m ago</span><span>Gold · target</span><span>ETA · 15m trend</span></div>
+</section></div>
+<footer><b id="mode"></b><span id="fuel"></span><span id="base"></span><span class="push"></span><span id="elapsed"></span><button id="timer">＋ Timer</button><button id="connect">Connections</button></footer>
+</div></main>
+<dialog id="account"><h3>Connections</h3><p id="status"></p><button data-send="retry">Reconnect P2</button><p id="grillState"></p><button data-send="grill">Connect or manage Traeger</button><div><button data-send="exit">Sign out</button><button data-close>Close</button></div></dialog>
+<dialog id="clock"><form><label>Timer in minutes<input required type="number" min="1" max="1440" value="15"></label><div><button type="button" data-close>Cancel</button><button>Start</button></div></form></dialog>
+<script src="sweep.js"></script>
+</html>
