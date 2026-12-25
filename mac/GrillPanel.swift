@@ -8,11 +8,20 @@ struct GrillLogin:View {
         VStack(alignment:.leading,spacing:16){
             Text("Traeger WiFIRE").font(.title.bold())
             if grill.devices.isEmpty {
+                #if SWEEP
+                Text("Connect the Ironwood 885 for read-only monitoring.")
+                Toggle("Remember Traeger in macOS Keychain",isOn:$form.rememberGrill)
+                #else
                 Text("Sign in directly to Traeger to read your Ironwood 885. Your session stays in memory. This unofficial connection sends no grill commands.").fixedSize(horizontal:false,vertical:true)
+                #endif
                 TextField("Traeger email",text:$form.grillEmail)
                 SecureField("Traeger password",text:$form.grillPassword)
                 Button("Connect grill"){
+                    #if SWEEP
+                    form.startGrill(grill,SweepLogin(email:form.grillEmail,password:form.grillPassword,region:""))
+                    #else
                     grill.login(form.grillEmail,form.grillPassword)
+                    #endif
                     form.grillPassword=""
                     form.grillEmail=""
                 }.disabled(grill.busy || form.grillEmail.isEmpty || form.grillPassword.isEmpty).keyboardShortcut(.defaultAction)
@@ -20,7 +29,11 @@ struct GrillLogin:View {
                 ForEach(grill.devices){device in
                     Button(device.name){grill.connect(device);form.mode=3;form.showGrill=false}
                 }
+                #if SWEEP
+                Button("Sign out and forget Traeger"){grill.close();form.save(nil,for:.grill)}
+                #else
                 Button("Sign out of Traeger"){grill.close()}
+                #endif
             }
             HStack {
                 Text(grill.state).foregroundStyle(.secondary)

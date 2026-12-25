@@ -126,7 +126,7 @@ struct GrillDevice:Identifiable {
         latest=nil
         points=[]
     }
-    func login(_ email:String,_ password:String){
+    func login(_ email:String,_ password:String,success:(()->Void)?=nil){
         close()
         busy=true
         state="Signing in to Traeger…"
@@ -141,7 +141,9 @@ struct GrillDevice:Identifiable {
                     return GrillDevice(id:name,name:obj["friendlyName"] as? String ?? "Ironwood 885")
                 }
                 guard !items.isEmpty else {throw Problem("No grills linked to this Traeger account.")}
+                try Task.checkCancellation()
                 devices=items
+                success?()
                 busy=false
                 state="Choose your grill"
                 worker=nil

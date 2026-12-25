@@ -68,7 +68,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
         }
         return obj
     }
-    func login(email:String,password:String,region:String){
+    func login(email:String,password:String,region:String,success:(()->Void)?=nil){
         clearConnection()
         account=Account(region:region)
         let body=["accountName":email.trimmingCharacters(in:.whitespacesAndNewlines),"accountPassword":md5(password),"deviceInfo":"P2 Monitor Mac"]
@@ -77,10 +77,12 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
         job=Task {
             do {
                 let data=try await post(body)
+                try Task.checkCancellation()
                 guard let token=data["token"] as? String,!token.isEmpty else {throw Problem("No session returned.")}
                 account.token=token
                 if let u=(data["setting"] as? JSON)?["temperatureUnit"] as? String,["F","C"].contains(u.uppercased()){unit=u.uppercased()}
                 signedIn=true
+                success?()
                 job=nil
                 reconnect()
             } catch {

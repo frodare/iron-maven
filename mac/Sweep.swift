@@ -30,6 +30,10 @@ struct SweepView:NSViewRepresentable {
             case "grill":source.form.showGrill=true
             case "retry":source.monitor.reconnect()
             case "exit":
+                if source.form.demoTime==nil {
+                    source.form.save(nil,for:.p2)
+                    source.form.save(nil,for:.grill)
+                }
                 source.grill.close()
                 source.form.demoTime=nil
                 source.monitor.signOut()
@@ -43,6 +47,13 @@ struct SweepView:NSViewRepresentable {
             let key="\(m.readings[1]?.received.timeIntervalSince1970 ?? 0),\(m.readings[2]?.received.timeIntervalSince1970 ?? 0),\(g.latest?.date.timeIntervalSince1970 ?? 0),\(g.state),\(m.status),\(unit),\(m.baseBattery ?? -1)"
             if key==stamp{return}
             stamp=key
+            if CommandLine.arguments.contains("--live-check") {
+                let now=Date()
+                let fresh=(1...2).map{m.readings[$0]?.fresh(now)==true}
+                let current=g.latest.flatMap{now.timeIntervalSince($0.date)<120 ? $0:nil}
+                let check="P2 authenticated · P1=\(fresh[0]) P2=\(fresh[1]) TraegerAuthenticated=\(!g.devices.isEmpty) selected=\(g.selection != nil) pit=\(current?.pit != nil) setpoint=\(current?.setpoint != nil) food=\(current?.food != nil) pellets=\(current?.pellets != nil) unit=\(m.unit)"
+                FileHandle.standardOutput.write(Data((check+"\n").utf8))
+            }
             func box<T>(_ v:T?)->Any {if let v {return v};return NSNull()}
             let probes=(1...2).map{ i -> [[Any]] in
                 let rows=m.histories[i]?.points ?? []

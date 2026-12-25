@@ -11,6 +11,10 @@ final class FormState:ObservableObject {
     @Published var grillPassword=""
     @Published var demoTime:Date?
     var didLaunchDemo=false
+    var triedRestore=false
+    @Published var rememberP2=true
+    @Published var rememberGrill=true
+    @Published var keychainError=""
 }
 struct Screen:View {
     @StateObject var grill=WiFire()
@@ -18,11 +22,15 @@ struct Screen:View {
     @StateObject var form=FormState()
     var body:some View {
         #if SWEEP
+        Group {
         if monitor.signedIn {
             SweepView(monitor:monitor,grill:grill,form:form)
                 .frame(minWidth:740,minHeight:610).preferredColorScheme(.dark)
                 .sheet(isPresented:$form.showGrill){GrillLogin(grill:grill,form:form)}
         } else { dashboard }
+        }.alert("Sweep Keychain",isPresented:Binding(get:{!form.keychainError.isEmpty},set:{if !$0 {form.keychainError=""}})){
+            Button("OK"){form.keychainError=""}
+        } message:{Text(form.keychainError)}
         #else
         dashboard
         #endif
@@ -84,13 +92,20 @@ struct Screen:View {
                 VStack(spacing:14){
                     TextField("ThermoMaven email",text:$form.email)
                     SecureField("Password",text:$form.password)
+                    #if SWEEP
+                    Toggle("Remember ThermoMaven in macOS Keychain and sign in on launch",isOn:$form.rememberP2)
+                    #endif
                     HStack {
                         Picker("Account region",selection:$form.region){
                             ForEach(["US","CA","AU","NZ","GB","DE","FR","ES","IT"],id:\.self){ Text($0) }
                         }.frame(width:180)
                         Spacer()
                         Button("Sign in and monitor"){
+                            #if SWEEP
+                            form.start(monitor,grill,SweepLogin(email:form.email,password:form.password,region:form.region))
+                            #else
                             monitor.login(email:form.email,password:form.password,region:form.region)
+                            #endif
                             form.password=""
                             form.email=""
                         }.keyboardShortcut(.defaultAction).disabled(form.password.isEmpty || form.email.isEmpty)
@@ -105,12 +120,25 @@ struct Screen:View {
                     form.demoTime=now
                     monitor.demo(now);grill.demo(now);form.mode=3
                 }.disabled(monitor.busy)
+                #if SWEEP
+                Button("Forget both saved logins"){form.save(nil,for:.p2);form.save(nil,for:.grill)}.disabled(monitor.busy)
+                #else
                 Text("The session stays in memory until you sign out or quit. No local server is needed.").foregroundStyle(.secondary)
+                #endif
             }
         }.padding(24).frame(minWidth:monitor.signedIn ? 900:720,minHeight:monitor.signedIn ? 790:490)
          .background(Color(red:0.052,green:0.092,blue:0.09)).preferredColorScheme(.dark)
          .sheet(isPresented:$form.showGrill){GrillLogin(grill:grill,form:form)}
          .onAppear {
+             #if SWEEP
+             if !form.triedRestore {
+                 form.triedRestore=true
+                 if !CommandLine.arguments.contains("--demo"),let stored=form.saved(.p2){
+                     form.region=stored.region
+                     form.start(monitor,grill,stored,restore:true)
+                 }
+             }
+             #endif
              if CommandLine.arguments.contains("--demo") && !monitor.signedIn && !form.didLaunchDemo {
                  form.didLaunchDemo=true
                  let now=Date()

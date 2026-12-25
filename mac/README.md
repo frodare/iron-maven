@@ -58,7 +58,11 @@ bash mac/tests/preview.sh
 
 Run `bash mac/build-sweep.sh` from the repository root to build the separate Sweep.app on Apple Silicon with macOS 15 or newer. Launch with `open Sweep.app --args --demo` for a paused sample cook. For a browser-only preview, open `sweep/index.html`. The browser preview always uses sample data.
 
-Select Exit demo to sign into ThermoMaven, then Connections to link Traeger. Sign-ins, gauge names, local targets, trace visibility and timers are session-only. Clearing the local target and applying restores the device value. The app never sends a temperature or cook command. A timer is a visual countdown while the app is open.
+Select Exit demo to sign into ThermoMaven. Connect Traeger when prompted or use Connections. Both Remember options start checked. After a successful sign-in, Sweep saves that account’s email and password in macOS Keychain, along with the ThermoMaven region. Uncheck Remember before signing in to keep an account session-only. Quit normally to keep saved logins. At the next normal launch Sweep signs in to ThermoMaven, then Traeger. If multiple grills are available, choose one in Connections. Demo mode skips automatic sign-in. A local rebuild can cause a new Keychain access prompt.
+
+Use Connections → Sign out & forget both to clear the two saved logins. To clear only the grill login, use Connect or manage Traeger → Sign out and forget Traeger. The initial ThermoMaven sign-in screen also provides Forget both saved logins if automatic sign-in fails.
+
+Gauge names, local targets, trace visibility and timers are session-only. Clearing the local target and applying restores the device value. The app never sends a temperature or cook command. A timer is a visual countdown while the app is open.
 
 Choose a gauge for its history and settings. Click the graph to expand. Home returns to all four gauges. Back to gauge restores the focused settings. Pit average uses the available fresh ambient readings, with span showing the difference between the hottest and coolest. The white dot represents the prior reading approximately 15 minutes ago. ETA extrapolates that change and is only an estimate. Use the device alarms for cooking.
 

@@ -4,6 +4,19 @@ import WebKit
 @main enum SweepChecks {
     @MainActor static func main() async throws {
         _ = NSApplication.shared
+        #if P2_PREVIEW
+        for account in [SweepAccount.p2,.grill] {
+            var fixture=SweepLogin(email:"example@example.invalid",password:"test-only",region:"US")
+            try account.store(fixture)
+            guard try account.read()==fixture else {throw Problem("Keychain add failed")}
+            fixture.region="CA"
+            try account.store(fixture)
+            guard try account.read()==fixture else {throw Problem("Keychain update failed")}
+            try account.store(nil)
+            guard try account.read()==nil else {throw Problem("Keychain delete failed")}
+        }
+        print("PASS · isolated Keychain add, restore, update and removal")
+        #endif
         let root=URL(fileURLWithPath:FileManager.default.currentDirectoryPath,isDirectory:true)
             .appendingPathComponent("Sweep.app/Contents/Resources",isDirectory:true)
         for demo in [false,true] {
