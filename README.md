@@ -1,8 +1,49 @@
-# ThermoMaven Control
+<p align="center">
+  <img src="sweep/iron-maven.png" width="112" height="112" alt="Iron Maven app icon">
+</p>
 
-## Iron Maven
+<h1 align="center">Iron Maven</h1>
 
-- [Android](android/README.md) builds `android/Iron Maven.apk`. [Preview the Off screen](concepts/iron-maven-off.png).
+<p align="center">
+  Track ThermoMaven probes and a Traeger WiFIRE grill on one temperature chart.
+</p>
+
+<p align="center">
+  <a href="android/README.md">Android</a> ·
+  <a href="mac/README.md#iron-maven">macOS</a> ·
+  <a href="linux/README.md">Linux</a> ·
+  <a href="#desktop-dashboard">Desktop demo</a>
+</p>
+
+## Android
+
+Choose **Settings → Start demo cook** to explore the screens below with simulated readings. No account or hardware is required.
+
+| Home | Cook dashboard | Settings |
+| :---: | :---: | :---: |
+| [![Off screen with Start cook, Cook history and Settings](docs/screenshots/android-home.png)](docs/screenshots/android-home.png) | [![Chamber and three food temperatures with targets and a 30-minute chart](docs/screenshots/android-dashboard.png)](docs/screenshots/android-dashboard.png) | [![Connection, monitoring, notification and demo options](docs/screenshots/android-settings.png)](docs/screenshots/android-settings.png) |
+
+### Probe sensors
+
+Tap a probe to compare its five internal sensors and the surrounding air. The chart shows how the food warmed over the full cook.
+
+![Wireless probe diagram with five sensor readings and their temperature curves](docs/screenshots/android-probe.png)
+
+### Grill chamber
+
+Tap **Chamber** to see the estimated heat distribution, pellet level and grill controls. The dashed line tracks changes to the target temperature.
+
+![Ironwood 885 heat map, grill controls and chamber temperature history](docs/screenshots/android-grill.png)
+
+## Desktop dashboard
+
+Open [`sweep/index.html`](sweep/index.html) locally to try the browser demo. Switch between **All**, **Food** and **Grill** to focus on different readings.
+
+![Desktop demo with the pit average, three food probes and a shared temperature chart](docs/screenshots/desktop.png)
+
+## Build guides
+
+- [Android](android/README.md) builds `android/Iron Maven.apk`.
 - [Mac](mac/README.md#iron-maven) builds `Iron Maven.app`. [Linux](linux/README.md) packages `Iron-Maven-Omarchy.tar.gz`.
 - [Browser demo](sweep/index.html) shares the [app icon](sweep/iron-maven.png) with the native packages. Android uses a matching monochrome drawable for status icons. The existing package IDs and credential keys are retained for upgrades.
 
