@@ -7,7 +7,10 @@ struct GrillLogin:View {
     var body:some View {
         VStack(alignment:.leading,spacing:16){
             Text("Traeger WiFIRE").font(.title.bold())
-            if grill.devices.isEmpty {
+            if grill.devices.isEmpty, form.usesStubServices {
+                Button("Find simulated grills"){grill.login("","")}
+                    .disabled(grill.busy).keyboardShortcut(.defaultAction)
+            } else if grill.devices.isEmpty {
                 #if SWEEP
                 Text("Connect the Ironwood 885 for read-only monitoring.")
                 Toggle("Remember Traeger in macOS Keychain",isOn:$form.rememberGrill)
@@ -30,7 +33,10 @@ struct GrillLogin:View {
                     Button(device.name){grill.connect(device);form.mode=3;form.showGrill=false}
                 }
                 #if SWEEP
-                Button("Sign out and forget Traeger"){grill.close();form.save(nil,for:.grill)}
+                Button(form.usesStubServices ? "Disconnect simulated grill" : "Sign out and forget Traeger"){
+                    grill.close()
+                    form.save(nil,for:.grill)
+                }
                 #else
                 Button("Sign out of Traeger"){grill.close()}
                 #endif

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Maven · Probe details</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#1c2d40;--ice:#43d9ff;--gold:#ffc05c;--dim:#aec3da;--mono:ui-monospace,Menlo,monospace}
+body{margin:0;font:15px/1.25 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#eff7ff;background:#070d15}
+a,button,input{font:inherit;color:inherit;background:none;text-decoration:none;border:0;padding:0}
+button,a{cursor:pointer}button:hover,a:hover{background:#203245}
+button{min-height:40px;border-radius:6px}
+.bar{padding:0 11px 0 5px;border-bottom:1px solid var(--edge);min-height:48px;background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 12%,#041024),#071321);justify-content:flex-start}
+.back{width:27px;font-size:28px;line-height:44px;text-align:center;color:var(--tone)}
+.bar b{font-size:17px}.bar .id{color:var(--tone);font:600 16px var(--mono)}
+.batt{width:22px;color:var(--dim);margin-left:2px}
+#eta{margin-left:auto;color:var(--dim)}
+.split strong{font:650 clamp(36px,10cqw,46px)/1 var(--mono);letter-spacing:-2px;color:var(--tone);text-shadow:0 0 13px color-mix(in srgb,var(--tone) 32%,transparent)}
+.target{cursor:pointer;padding:0 14px;min-height:52px;background:#ffc05c;color:#261903;border-radius:10px;font-weight:650;box-shadow:0 0 14px #ffbd5314}
+.target:hover{background:#ffd18a}
+.target:focus-within{background:#ffe2af;outline:2px solid #fff;outline-offset:2px}
+.field{display:flex;align-items:center;font:650 27px/1 var(--mono);letter-spacing:-1px}
+.field svg{width:18px;margin-left:7px}
+input{width:52px;padding:0;text-align:right;outline:none;cursor:pointer}
+input:focus{cursor:text}
+#warning{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#402029;padding:12px;border-radius:8px;z-index:2}
+
+main{container-type:inline-size;max-width:515px;margin:auto;background:linear-gradient(#0a1422,#03070f 65%);min-height:100dvh;display:flex;flex-direction:column}
+.bar,.target,.split,footer,.scale,.key{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bar{justify-content:flex-start;height:48px}
+.split{gap:8px;padding:10px 14px}
+.art{padding:6px 8px 7px;background:#060f1c;border-top:1px solid var(--edge)}
+.strip{display:grid;grid-template-columns:repeat(5,1fr) 2.6fr;align-items:stretch}
+.strip button{color:var(--dim);font-weight:500;min-width:0}
+.strip b{display:block;font:650 18px/1.4 var(--mono);letter-spacing:-.9px;color:var(--c)}
+.strip button:last-child{border:1px solid #225572;background:#0b2235;color:#a6e7ff;margin-left:9px}
+.strip button:last-child b{font-size:22px;line-height:1.15}
+.strip [aria-pressed=true]{outline:1px solid var(--c);background:#203449}
+svg.probe{display:block;width:100%}
+.scale{padding:0 5px;gap:8px;color:var(--dim)}
+.scale i{flex:1;height:6px;border-radius:4px}
+.scale span{margin-right:auto}
+.key{border-top:1px solid var(--edge);padding:0 12px;min-height:40px;color:#c5d6e7}
+.key .goal{color:var(--gold)}
+.key .goal:before{content:'';display:inline-block;border-top:2px dashed var(--gold);width:21px;margin-right:6px;vertical-align:middle}
+.filters{display:flex;gap:3px}
+.filters button{padding:0 10px;min-height:42px;box-shadow:inset 0 -2px transparent;border-radius:0}
+.filters button[aria-pressed=true]{color:var(--ice);box-shadow:inset 0 -2px var(--ice)}
+@container(max-width:390px){.filters button{padding:0 6px}.filters{gap:1px}}
+section{flex:1;position:relative;min-height:266px}
+canvas{position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:grab}
+footer{border-top:1px solid var(--edge);padding:1px 12px;color:var(--dim)}
+footer button{min-height:44px;color:var(--ice)}
+#switch{color:var(--tone)}
+@container(max-width:370px){
+ .bar{gap:4px;padding:0 7px 0 1px}.bar b{font-size:16px}.target{padding-inline:9px}.field{font-size:24px}.field svg{width:16px;margin-left:4px}input{width:45px}
+ .split{gap:6px;padding:8px 10px}
+ .strip b{font-size:16px}.strip button:last-child{margin-left:1px}.art{padding-inline:3px}
+ .key{padding-inline:7px}.key .goal:before{width:13px}
+}
+</style>
+<script src="themes.js"></script><script src="lineup.js"></script>
+<script>
+const redesigned=new URLSearchParams(location.search).get('design')==='2'
+if(redesigned)document.write('<link rel="stylesheet" href="lineup.css">')
+</script>
+<main></main><div role="alert" id="warning" hidden></div>
+<script>
+const channels=[
+ {name:'Chicken',tone:inks?.[0]||'#36f5b5',temp:152,air:242,battery:88,offset:[3,1,0,3,7],power:1.52,target:165},
+ {name:'Turkey',tone:inks?.[1]||'#ff759c',temp:144,air:254,battery:74,offset:[0,1,3,6,9],power:1.28,target:165}
+]
+const $=s=>document.querySelector(s)
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
+
+let observer,warningTimer
+function render(){
+ observer?.disconnect()
+ const channel=location.hash==='#p2'?1:0,d=channels[channel],tone=d.tone
+ const q=$,el=$('main')
+ el.style.setProperty('--tone',tone)
+ const food=t=>d.temp-90*Math.pow(Math.max(0,1-t/120),d.power)
+ const sensor=(i,t)=>food(t)+d.offset[i]+Math.sin((t-120)*(.18+i*.026))*Math.sin((t-120)*.043)*2.7
+ const values=d.offset.map(n=>d.temp+n)
+ const rise=d.temp-food(105)
+ const eta=()=>d.target<=d.temp?'Reached':'~'+Math.ceil((d.target-d.temp)*15/rise)+'m'
+ const battery=`<svg class="batt" viewBox="0 0 24 14" role="img" aria-label="Battery ${d.battery}%"><rect x="1" y="1" width="20" height="12" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M23 5v4" stroke="currentColor" stroke-width="2"/><rect x="3" y="3" width="${d.battery*.16}" height="8" fill="currentColor"/></svg>`
+ const field=`<label class="target">Edit target <span class="field"><input aria-label="Food target in °F" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${d.target}">°<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16L17 3l4 4Q8 20 8 20l-5 1ZM14 6l4 4"/></svg></span></label>`
+
+ const ambient=t=>d.air+Math.min(0,Math.max(-25,(t-99)*3))+6*Math.sin((t-120)*.51)+2*Math.sin((t-120)*(.45+channel*.02))-14*Math.exp(-((t-90)**2)/7)
+ const scale=['#589aff','#34e0ce','#ffde65','#ff8847','#ff5468']
+ const thermal=(t,min,max)=>{
+  const x=clamp((t-min)/Math.max(.01,max-min)*4,0,4),j=Math.min(3,Math.floor(x))
+  const rgb=scale.slice(j,j+2).map(h=>h.slice(1).match(/../g).map(pair=>parseInt(pair,16)))
+  return 'rgb('+rgb[0].map((a,k)=>Math.round(a+(rgb[1][k]-a)*(x-j))).join(',')+')'
+ }
+ const low=Math.min(...values),high=Math.max(...values),colors=values.map(n=>thermal(n,low,high))
+ const current='<strong>'+d.temp+'°</strong>'
+ el.innerHTML=`<div class="bar"><a class="back" href="gauge-09.html" aria-label="Back to dashboard">‹</a><span class="id">P${channel+1}</span><b>${d.name}</b>${battery}<span id="eta"></span></div>
+ <div class="split">${current}${field}</div>
+ <div class="art"><div class="strip">${values.map((n,i)=>`<button data-i="${i}" style="--c:${colors[i]}">S${i+1}<b>${n}°</b></button>`).join('')}<button data-i="5" style="--c:var(--ice)">External air<b>${d.air}°</b></button></div>
+ ${diagram()}
+ <div class="scale"><span>Internal heat</span>${low}°<i style="background:linear-gradient(90deg,${scale.join(',')})"></i>${high}°</div></div>
+ <div class="key"><div class="filters" role="group" aria-label="Chart readings"><button data-mode="all">All</button><button data-mode="internal">Internal</button><button data-mode="external">External</button></div><span class="goal"></span></div>
+ <section><canvas tabindex="0" aria-label="Five internal temperatures and external air history. Pinch or scroll to zoom, drag to pan, double tap to reset."></canvas></section>
+ <footer><a id="switch" href="#p${channel?1:2}">View P${channel?1:2}</a><span>Sample · °F</span><button class="reset"></button></footer>`
+ function diagram(){
+ // Approximate mirrored positions in the P2 manual, PDF page 5.
+ // The manual groups the five internal sensors without assigning IDs to dots.
+ const points=[36,64,117,143,166],airX=394
+ return `<svg class="probe" viewBox="0 0 456 103" role="img" aria-label="Probe schematic. Five food sensors between the tip and safety line. Sensor numbering is illustrative. External air sensor near the ceramic handle.">
+ <defs>
+ <linearGradient id="heat" gradientUnits="userSpaceOnUse" x1="${points[0]}" x2="${points.at(-1)}">${colors.map((c,i)=>`<stop stop-color="${c}" offset="${(points[i]-points[0])/(points.at(-1)-points[0])}"/>`).join('')}</linearGradient>
+ </defs>
+ <g stroke="#b5e6ff" stroke-width="1.4" stroke-linejoin="round" fill="#0a1a2b">
+  <path d="M5 53Q22 44 40 44H234L276 42H314Q337 38 349 38H431L440 34H450V72H440L431 68H349Q337 68 314 64H276L234 62H40Q22 62 5 53Z"/>
+  <path d="M12 53L37 47H234V59H37Z" fill="url(#heat)" stroke="none"/>
+  <path d="M314 42V64M390 38V68M403 38V68M430 38V68M441 35V71M446 35V71" fill="none"/>
+  <path d="M236 53H310M373 53H431" stroke="#598cad" stroke-width="1" stroke-dasharray="7 3 1 3"/>
+ </g>
+ <text x="350" y="60" fill="#bce5fd" font-family="Menlo,monospace" font-size="21" text-anchor="middle">${channel+1}</text>
+ <path d="M234 39V71" stroke="#ffc05c" stroke-width="2.5"/>
+ <path d="M229 75L234 68L239 75Z" fill="#ffc05c"/>
+ <text x="234" y="94" font-size="20" fill="#ffce7b" font-family="system-ui" text-anchor="middle">Safety line</text>
+ ${[...points,airX].map((x,i)=>{
+  const labelX=i===5?382:30+60*i
+  const c=colors[i]||airInk
+  return `<g stroke="${c}" stroke-width="1.6" fill="none">
+  <path d="M${labelX} 3V10L${x} 34V43"/>
+  <circle cx="${x}" cy="53" r="8" fill="#061321"/>
+  <path d="M${x-10} 53h20M${x} 43v20" stroke-width="1"/>
+  <circle cx="${x}" cy="53" r="3" fill="${c}"/></g>`
+ }).join('')}
+ </svg>`
+ }
+ let active=null,mode="all"
+ function summary(){
+ q('#eta').textContent=d.target<=d.temp?'Target reached':eta()+' left'
+ q('.goal').textContent='Target '+d.target+'°'
+ }
+ function mark(){
+ el.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.i)===active))
+ el.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
+ q('.goal').hidden=mode==='external'
+ }
+ el.onclick=e=>{
+ const filter=e.target.closest('[data-mode]'),sensorButton=e.target.closest('[data-i]')
+ if(filter){
+  mode=filter.dataset.mode
+  active=mode==='external'?5:null
+ }else if(sensorButton){
+  const i=Number(sensorButton.dataset.i)
+  active=active===i?null:i
+  if(i===5)mode=active===5?'external':'all'
+  else if(mode==='external')mode='internal'
+ }else return
+ mark();draw()
+ }
+ const input=q('input')
+ input.onfocus=()=>input.select()
+ q('.target').onclick=e=>{
+  if(e.target===input)return
+  e.preventDefault()
+  input.focus()
+  input.select()
+ }
+ input.onkeydown=e=>{
+  if(e.key==='Escape')input.value=d.target
+  if(['Escape','Enter'].includes(e.key))input.blur()
+ }
+ input.onblur=()=>{
+ const value=Number(input.value)
+ if(!/^\d+$/.test(input.value)||value<32||value>212){
+  input.value=d.target;$('#warning').textContent='Enter a whole number from 32 to 212°F.';$('#warning').hidden=false
+  clearTimeout(warningTimer);warningTimer=setTimeout(()=>$('#warning').hidden=true,3000);return
+ }
+ input.value=String(value)
+ d.target=value
+ summary();draw()
+ }
+const canvas=q('canvas'),ctx=canvas.getContext('2d'),reset=q('.reset')
+// The selected history occupies 92% of the canvas. Stop at the latest sample.
+const historyWidth=.92
+let start=90,span=30
+
+function windowAt(duration,left){
+ span=clamp(duration,5,120)
+ start=clamp(left,0,120-span)
+ draw()
+}
+function zoom(factor,anchor){
+ const next=clamp(span*factor,5,120)
+ windowAt(next,start+(span-next)*Math.min(anchor/historyWidth,1))
+}
+function stamp(t){
+ const s=Math.round(t*60)
+ return [Math.floor(s/3600),String(Math.floor(s/60)%60).padStart(2,'0'),...(span<30?[String(s%60).padStart(2,'0')]:[])].join(':')
+}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+ }
+ ctx.setTransform(dpr,0,0,dpr,0,0)
+ ctx.clearRect(0,0,w,h)
+ const target=d.target
+
+ function line(x,a,b,c,color){
+  ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,a);ctx.lineTo(b,c);ctx.stroke()
+ }
+ const width=w*historyWidth
+ const nowX=width*(120-start)/span
+ const endX=Math.min(w,nowX)
+ const divisions=span<30&&w<420?2:3
+ for(let i=1;i<=12;i++)line(width*i/12,0,width*i/12,h-31,i%3?(finish===1?'#141414':theme?'#202020':'#101a29'):(finish===1?'#242424':theme?'#303030':'#1b2a40'))
+
+ // Color each segment by the simultaneous range across the food sensors.
+ const samples=Array.from({length:Math.ceil(endX)+1},(_,pixel)=>{
+  const x=Math.min(pixel,endX),t=Math.min(120,start+span*x/width)
+  const internal=values.map((_,i)=>sensor(i,t))
+  return {x,internal,air:ambient(t),min:Math.min(...internal),max:Math.max(...internal)}
+ })
+ const series=mode==='external'?[5]:mode==='internal'?[0,1,2,3,4]:[0,1,2,3,4,5]
+ let minValue=mode==='external'?Infinity:target,maxValue=mode==='external'?-Infinity:target
+ for(const sample of samples){
+  if(mode!=='external'){
+   minValue=Math.min(minValue,sample.min)
+   maxValue=Math.max(maxValue,sample.max)
+  }
+  if(mode!=='internal'){
+   minValue=Math.min(minValue,sample.air)
+   maxValue=Math.max(maxValue,sample.air)
+  }
+ }
+ const lo=Math.floor((minValue-3)/5)*5,hi=Math.ceil((maxValue+3)/5)*5
+ const y=v=>16+(hi-v)*(h-63)/(hi-lo)
+ const tick=[2,5,10,20,25,50,100].find(n=>(h-63)*n/(hi-lo)>34)||100
+ for(let t=Math.ceil(lo/tick)*tick;t<=hi;t+=tick)line(0,y(t),w,y(t),(finish===1?'#242424':theme?'#303030':'#1b2a40'))
+
+ if(nowX<w){
+  const shade=ctx.createLinearGradient(nowX,0,w,0)
+  shade.addColorStop(0,'#44caff12');shade.addColorStop(1,'#44caff02')
+  ctx.fillStyle=shade;ctx.fillRect(nowX,0,w-nowX,h-31)
+  ctx.setLineDash([3,5])
+  line(nowX,0,nowX,h-31,'#7bcde692')
+  ctx.setLineDash([])
+ }
+ ctx.setLineDash([6,5])
+ if(mode!=='external')line(0,y(target),endX,y(target),setInk)
+ ctx.setLineDash([])
+
+ for(const i of series.sort((a,b)=>(a===active)-(b===active))){
+  const air=i===5
+  const color=ctx.createLinearGradient(0,0,endX,0)
+  ctx.save();ctx.beginPath()
+  const points=[]
+  samples.forEach(({x,internal,min,max,air:temp},index)=>{
+   const yy=y(air?temp:internal[i])
+   points.push([x,yy])
+   tracePoint(ctx,x,yy,endX)
+   if(!air&&(index%6===0||index===samples.length-1))color.addColorStop(x/endX,thermal(internal[i],min,max))
+  })
+  ctx.globalAlpha=active===null||active===i?1:.15
+  ctx.lineWidth=active===i?3:air?2.2:1.85
+  ctx.strokeStyle=air?airInk:color
+  if(air||active===i){ctx.shadowBlur=7*dpr;ctx.shadowColor=(air?airInk:'#a8f8ff')+'70'}
+  paintTrace(ctx,air?airInk:colors[i],dpr,endX,h,points,air)
+  if(nowX<w){
+   ctx.fillStyle=air?airInk:colors[i]
+   ctx.beginPath();ctx.arc(nowX,y(air?d.air:values[i]),air||active===i?4:2.6,0,Math.PI*2);ctx.fill()
+  }
+  ctx.restore()
+ }
+ ctx.font='500 15px system-ui';ctx.textBaseline='middle';ctx.textAlign='left'
+ function label(value,yy){
+  ctx.fillStyle=(finish===1?'#040404dc':theme?'#101010dc':'#040811cd');ctx.fillRect(4,yy-10,43,20)
+  ctx.fillStyle=(theme?'#cecece':'#c2d3e2');ctx.fillText(value+'°',8,yy)
+ }
+ for(let t=Math.ceil(lo/tick)*tick;t<=hi;t+=tick)label(t,y(t))
+
+ for(let i=0;i<=divisions;i++){
+  ctx.textAlign=i===0?'left':'center'
+  const label=stamp(start+span*i/divisions)
+  const x=Math.min(width*i/divisions,w-ctx.measureText(label).width/2-6)
+  if(i===divisions&&Math.abs(nowX-width)<1)ctx.fillStyle=(theme?'#eeeeee':'#65ddff')
+  ctx.fillText(label,i===0?9:x,h-16)
+ }
+ reset.textContent=span===120?(redesigned?'Full · 2h':'Full cook · 2h'):Number((span*endX/width).toFixed(1))+(redesigned?'m ↺':'m · Reset ↺')
+}
+observer=new ResizeObserver(draw);observer.observe(canvas)
+reset.onclick=()=>windowAt(120,0)
+canvas.addEventListener('wheel',e=>{
+
+
+ e.preventDefault()
+ zoom(Math.exp(e.deltaY*(e.deltaMode?0.07:e.ctrlKey?0.012:0.0025)),e.offsetX/canvas.clientWidth)
+},{passive:false})
+const pointers=new Map()
+let lastTap=null,tap=null
+function gesture(){
+ const [a,b]=pointers.values()
+ return {x:b?(a.x+b.x)/2:a.x,d:b?Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)):1}
+}
+canvas.onpointerdown=e=>{
+
+
+ canvas.setPointerCapture(e.pointerId)
+ pointers.set(e.pointerId,e)
+ tap=pointers.size===1?e:null
+ if(!tap)lastTap=null
+}
+canvas.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return
+ if(tap&&Math.hypot(e.x-tap.x,e.y-tap.y)>6)tap=null
+ const old=gesture(),box=canvas.getBoundingClientRect()
+ pointers.set(e.pointerId,e)
+ const cur=gesture(),next=clamp(span*old.d/cur.d,5,120)
+ windowAt(next,start+((old.x-box.left)*span-(cur.x-box.left)*next)/(box.width*historyWidth))
+}
+canvas.onpointerup=e=>{
+ pointers.delete(e.pointerId)
+ if(tap&&e.timeStamp-tap.timeStamp<300){
+  if(lastTap&&e.timeStamp-lastTap.timeStamp<350&&Math.hypot(e.x-lastTap.x,e.y-lastTap.y)<30){
+   reset.click();lastTap=null
+  }else lastTap=e
+ }
+ tap=null
+}
+canvas.onpointercancel=e=>{pointers.delete(e.pointerId);tap=null}
+canvas.onkeydown=e=>{
+ if(['+','='].includes(e.key))zoom(.75,.5)
+ else if(e.key==='-')zoom(1.33333334,.5)
+ else if(e.key==='Home')reset.click()
+ else if(['ArrowLeft','ArrowRight'].includes(e.key))windowAt(span,start+(e.key==='ArrowLeft'?-1:1)*span/10)
+ else return
+ e.preventDefault()
+}
+
+ summary();mark();if(redesigned)applyLineup('probe');draw()
+}
+onhashchange=render
+render()
+</script></html>

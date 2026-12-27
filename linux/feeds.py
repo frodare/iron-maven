@@ -1,4 +1,4 @@
-"""Read-only Sweep connections. Only normalized rows reach the web view."""
+"""Read-only Iron Maven connections. Only normalized rows reach the web view."""
 import hashlib
 import json
 import os
@@ -29,7 +29,7 @@ def number(x, scale=1):
         value = float(x) / scale
         if -100 <= value <= 1000:
             return value
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         pass
 
 
@@ -39,17 +39,37 @@ def percent(x):
 
 
 def stamp(ms, now):
-    return min(now, int(ms)) if isinstance(ms, (float, int)) and ms > 0 else now
+    return int(ms) if isinstance(ms, (float, int)) and 0 < ms <= now else now
+
+
+def grill_endpoint(u):
+    return (u.scheme == "wss" and u.hostname is not None
+            and bool(re.fullmatch(r"[a-z0-9-]+[.]iot[.][a-z0-9-]+[.]amazonaws[.]com", u.hostname))
+            and u.path == "/mqtt" and u.port in (None, 443)
+            and u.username is None and not u.fragment)
+
+
+def mapping(value):
+    return value if isinstance(value, dict) else {}
+
+
+def items(value):
+    return value if isinstance(value, list) else []
 
 
 def probe_rows(msg, now):
-    d = msg.get("cmdData") or {}
+    d = mapping(msg.get("cmdData"))
     result = {}
     if d.get("globalStatus") == "offline":
         return result
-    t = stamp(msg.get("serverTime") or (msg.get("serverTimeSecond") or 0)*1000, now)
-    for p in d.get("probes") or []:
-        i = {"probe1": 0, "probe2": 1}.get(p.get("probeColor"))
+    t = msg.get("serverTime") or msg.get("serverTimeSecond")
+    if isinstance(t, (int, float)) and t < 1e12:
+        t *= 1000
+    t = stamp(t, now)
+    for p in items(d.get("probes")):
+        if not isinstance(p, dict):
+            continue
+        i = {"probe1": 0, "probe2": 1}.get(str(p.get("probeColor")))
         temp = number(p.get("curTemperature"), 10)
         if i is None or temp is None or p.get("online") in (False, 0):
             continue
@@ -58,19 +78,20 @@ def probe_rows(msg, now):
         params = p.get("setParams") or {}
         if isinstance(params, list):
             params = params[0]
-        goal = number(params.get("setTemperature", p.get("setTemperature")), 10)
+        goal = number(mapping(params).get("setTemperature", p.get("setTemperature")), 10)
         air = next((p[k] for k in ("curAmbientTemperature", "ambientTemperature", "envTemperature") if k in p), None)
         row = [t, temp, number(air, 10), goal if goal and goal > 0 else None]
-        row += [number(n, 10) for n in (p.get("areaTemperature") or [])[:5]]
+        row += [number(n, 10) for n in items(p.get("areaTemperature"))[:5]]
         result[i] = row, percent(p.get("batteryValue"))
     return result
 
 
 def grill_row(msg, now, unit):
-    s = msg.get("status") or {}
+    s = mapping(msg.get("status"))
     if not s or s.get("connected") == False or s.get("system_status") == 99:
         return None, None
-    source = {0: "C", 1: "F"}.get(s.get("units", (msg.get("settings") or {}).get("units")))
+    units = s.get("units", mapping(msg.get("settings")).get("units"))
+    source = "C" if units == 0 else "F" if units == 1 else None
     def temp(key):
         v = number(s.get(key))
         if v is None or not source or unit not in ("C", "F") or ("set" in key and v <= 0):
@@ -79,9 +100,9 @@ def grill_row(msg, now, unit):
             return v
         return v * 1.8 + 32 if unit == "F" else (v-32)/1.8
     t = s.get("time") or 0
-    t = stamp(t if t > 1e12 else t*1000, now)
+    t = stamp(t*1000 if isinstance(t, (int, float)) and t < 1e12 else t, now)
     plugged = s.get("probe_con") == 1
-    features = msg.get("features") or {}
+    features = mapping(msg.get("features"))
     enabled = all(features.get(k, True) for k in ("pellet_sensor_enabled", "pellet_sensor_connected"))
     return [t, temp("probe") if plugged else None, temp("grill"),
             temp("probe_set") if plugged else None, temp("set")], percent(s.get("pellet_level")) if enabled else None
@@ -89,8 +110,8 @@ def grill_row(msg, now, unit):
 
 def device_topics(obj):
     if isinstance(obj, dict):
-        for topic in obj.get("subTopics") or []:
-            if re.fullmatch(r"device/WT02/[^/+#]+/pub", topic, re.I):
+        for topic in items(obj.get("subTopics")):
+            if isinstance(topic, str) and re.fullmatch(r"device/WT02/[^/+#]+/pub", topic, re.I):
                 yield topic
         for child in obj.values():
             yield from device_topics(child)
@@ -110,7 +131,7 @@ def client_context(info):
         raise ValueError("Certificate mismatch")
     key, cert, chain = pkcs12.load_key_and_certificates(blob, info["p12Password"].encode())
     context = ssl.create_default_context()
-    fd = os.memfd_create("sweep-client")
+    fd = os.memfd_create("iron-maven-client")
     try:
         with os.fdopen(fd, "wb", closefd=False) as f:
             f.write(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
@@ -176,7 +197,7 @@ def run(account, login, stop, emit):
             if grill:
                 info = post("mqtt-connections", {})
                 u = urlsplit(info["signedUrl"])
-                if u.scheme != "wss" or not u.hostname.endswith(".amazonaws.com") or u.path != "/mqtt" or u.port not in (None,443) or u.username is not None:
+                if not grill_endpoint(u):
                     raise ValueError("Unexpected endpoint")
                 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=uuid.uuid4().hex, transport="websockets")
                 client.ws_set_options(path="/mqtt?"+u.query)

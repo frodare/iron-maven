@@ -10,9 +10,24 @@ The Mac app does not read browser storage. It keeps its session in memory while 
 
 ## Exploring the display
 
-Choose **Preview dashboard with simulated data** for a paused sample cook. Exit demo to sign in. The earlier P2 Monitor app remains separate.
+Choose **Preview dashboard with simulated data** for a running demo cook. Exit demo to sign in. The earlier P2 Monitor app remains separate.
 
-Select Food & target for the main reading with a dashed line at the current setpoint, Internal sensors for up to five color-coded readings per probe, or Food & ambient for the main temperature and air temperature. History starts when you connect, stays in memory through reconnects, and clears on sign-out or a detected new cook. The app retains up to 10,000 observations per probe. The base battery, Wi-Fi strength, probe batteries, target and elapsed time depend on what the P2 sends.
+## Offline development
+
+Launch either macOS app with its in-process stub providers.
+
+```sh
+open -n "P2 Dashboard.app" --args --stub
+open -n "Iron Maven.app" --args --stub
+```
+
+Choose **Start simulated P2**. To add grill readings, open the grill connection panel, choose **Find simulated grills**, then select either grill. The probes and selected grill publish changing readings every two seconds. Reconnect the P2 or switch grills to exercise the normal connection controls. Stub mode requires no network, credentials, Keychain access, hardware, or separate server.
+
+Edit the fixtures in `StubP2Service` (Live.swift) and `StubGrillService` (WiFire.swift). Tests can inject either provider independently via `Monitor(service:)` and `WiFire(service:)`. The grill checks below also exercise both stub providers without any network setup.
+
+## Dashboard readings
+
+Select Food & target for the main reading with a dashed line at the current setpoint, Internal sensors for up to five color-coded readings per probe, or Food & ambient for the main temperature and air temperature. History starts when you connect, stays in memory through reconnects, and clears on sign-out or a detected new cook. The app retains up to 4,320 observations per probe (about 36 hours at a 30-second report interval). The base battery, Wi-Fi strength, probe batteries, target and elapsed time depend on what the P2 sends.
 
 Finish · P2 uses the remaining seconds reported by the thermometer. Finish · Trend extrapolates recent temperature changes toward the target during an active cook. It needs at least three minutes of rising temperatures and six samples and suppresses estimates for gaps, stalls or erratic changes. The estimate can shift as heating slows. At target means only that the current reading has reached the setpoint.
 
@@ -54,11 +69,11 @@ swiftc -target arm64-apple-macos15 -D P2_PREVIEW mac/{Live,Protocol,Dashboard,Wi
 bash mac/tests/preview.sh
 ```
 
-## Sweep
+## Iron Maven
 
-Run `bash mac/build-sweep.sh` from the repository root to build the separate Sweep.app on Apple Silicon with macOS 15 or newer. Launch with `open Sweep.app --args --demo` for a paused sample cook. For a browser-only preview, open `sweep/index.html`. The browser preview always uses sample data.
+Run `bash mac/build-sweep.sh` from the repository root to build the separate Iron Maven.app on Apple Silicon with macOS 15 or newer. Launch with `open "Iron Maven.app" --args --demo` for a running demo cook. For a browser-only preview, open `sweep/index.html`. The browser preview always uses sample data.
 
-Select Exit demo to sign into ThermoMaven. Connect Traeger when prompted or use Connections. Both Remember options start checked. After a successful sign-in, Sweep saves that account’s email and password in macOS Keychain, along with the ThermoMaven region. Uncheck Remember before signing in to keep an account session-only. Quit normally to keep saved logins. At the next normal launch Sweep signs in to ThermoMaven, then Traeger. If multiple grills are available, choose one in Connections. Demo mode skips automatic sign-in. A local rebuild can cause a new Keychain access prompt.
+Select Exit demo to sign into ThermoMaven. Connect Traeger when prompted or use Connections. Both Remember options start checked. After a successful sign-in, Iron Maven saves that account’s email and password in macOS Keychain, along with the ThermoMaven region. Uncheck Remember before signing in to keep an account session-only. Quit normally to keep saved logins. At the next normal launch Iron Maven signs in to ThermoMaven, then Traeger. If multiple grills are available, choose one in Connections. Demo mode skips automatic sign-in. A local rebuild can cause a new Keychain access prompt.
 
 Use Connections → Sign out & forget both to clear the two saved logins. To clear only the grill login, use Connect or manage Traeger → Sign out and forget Traeger. The initial ThermoMaven sign-in screen also provides Forget both saved logins if automatic sign-in fails.
 
@@ -67,3 +82,7 @@ Gauge names, local targets, trace visibility and timers are session-only. Cleari
 Choose a gauge for its history and settings. Click the graph to expand. Home returns to all four gauges. Back to gauge restores the focused settings. Pit average uses the available fresh ambient readings, with span showing the difference between the hottest and coolest. The white dot represents the prior reading approximately 15 minutes ago. ETA extrapolates that change and is only an estimate. Use the device alarms for cooking.
 
 Run `bash mac/tests/sweep.sh` to rebuild and exercise the packaged WebKit UI with local fixtures. Live account access is unnecessary.
+
+## Demo cook
+
+Choose **Connections → Start demo cook**. Live monitoring pauses and the dashboard switches to a local grill and two simulated wireless probes. The existing history is kept separate. Use **Demo controls** to pause, change speed (1×, 10×, 30× or 60×), restart from a cold grill or exit. The simulation opens two hours into a cook at 30× speed. Changes to demo targets stay local and demo history is discarded on exit. Switching modes reloads the dashboard, resetting local timers and view preferences.

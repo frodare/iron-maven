@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Maven • Compact dashboard studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070d19;color:#f5f8ff;font:16px/1.25 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;--muted:#b2c3dc;--line:#243652;--air:#59ceff;--card:#101e34}
+button,a{color:inherit;font:inherit;cursor:pointer;border:0;background:none;padding:0;text-decoration:none}
+button:hover,a:hover{filter:brightness(1.22);background-color:#203551}
+header,main{width:min(1250px,96%);margin:auto}
+header,.flex,.grill,.row,.step,footer,.caption,.detail{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{padding:22px 0;flex-wrap:wrap}
+h1{font-size:24px;margin:0;letter-spacing:-.6px}
+p{color:var(--muted);margin:5px 0 0}
+nav{display:flex;gap:4px}
+nav a{padding:10px 14px;border-radius:9px;background:var(--card)}
+nav a.active{background:#b9e7ff;color:#061326}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(365px,100%),1fr));gap:24px 18px;padding-bottom:24px}
+article{width:100%;max-width:460px;margin:auto;align-self:start;container-type:inline-size}
+.caption{font-size:18px;font-weight:600;margin:0 0 10px;padding:0 4px}
+.caption b{color:var(--air);margin-right:10px}
+small,.id,.target,footer,.axis,.caption span{font-size:15px;color:var(--muted);font-weight:450}
+.screen,dialog{background:linear-gradient(155deg,#132641,#091323 63%);border:1px solid #304260;border-radius:20px;padding:14px;color:inherit}
+.screen{height:438px;display:flex;flex-direction:column}
+.grill{width:100%;padding:9px 12px;background:#0c304a;border:1px solid #245477;border-radius:12px}
+.fire{color:var(--air);display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:18px}
+.fire svg{width:21px;height:24px}
+strong{font-size:30px;letter-spacing:-1px;line-height:1.1;font-variant-numeric:tabular-nums}
+.grill strong{margin-left:auto;color:var(--air)}
+.grill .target{margin-left:6px;color:#c4e8ff}
+h2{font-size:15px;font-weight:600;color:var(--muted);margin:12px 0 7px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cell{display:grid;justify-items:center;gap:4px;padding:7px 0;background:#172740;border-radius:10px}
+.name{font-weight:600;color:var(--tone)}
+.cell strong{font-size:32px}
+.row{width:100%;min-height:48px;border-top:1px solid var(--line);text-align:left}
+.row strong{font-size:24px}
+.row .id{width:50px}
+.row .name{flex:1}
+.row .target{width:64px;text-align:right;font-size:17px}
+.v2 h2{display:grid;grid-template-columns:1fr auto 64px;gap:6px}
+.v2 h2 span:last-child{text-align:right}
+.split{display:grid;grid-template-columns:32% 1fr;gap:14px}
+.split .grill{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:4px}
+.split .grill strong,.split .target{margin:0}
+.split .grill strong{font-size:34px}
+.split h2{margin:0 0 4px}
+.split .row{min-height:46px}
+.split .target{width:auto;font-size:15px}
+.split .row strong{margin-left:auto}
+.v4 .cell{background:none;gap:0;padding:0}
+.dial{width:100%;position:relative;height:65px;display:grid;place-items:end center;margin-bottom:4px}
+.dial svg{position:absolute;top:5px;width:100%;height:56px}
+.dial strong{font-size:26px;padding-bottom:3px}
+.v5 .grill{background:none;border:0;padding:3px 0 10px;border-bottom:2px solid #286189;border-radius:0}
+.v5 .grill strong{font-size:36px}
+.step{width:100%;height:48px;gap:12px}
+.step .name{width:70px;text-align:left}
+.step strong{font-size:23px}
+.track{height:7px;flex:1;border-radius:7px;background:#354560}
+.track i{display:block;height:100%;background:var(--tone);border-radius:inherit}
+.v6 h2{margin-top:0}
+.v6 .cell{border-top:3px solid var(--tone);border-radius:4px 4px 10px 10px}
+.v6 .grill{margin-top:14px}
+.chart{flex:1;display:flex;flex-direction:column;margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
+.plot{position:relative;flex:1;margin:12px 4px 10px 40px}
+.plot svg{position:absolute;width:100%;height:100%;overflow:visible;inset:0}
+.axis{position:absolute;left:-40px;transform:translateY(-50%)}
+footer{margin-left:40px}
+dialog{width:min(360px,95%);padding:22px}
+dialog::backdrop{background:#020914c9}
+.detail{padding:11px 0;border-bottom:1px solid var(--line)}
+dialog button{margin-top:15px;background:#234464;border-radius:10px;padding:12px;width:100%}
+@container(max-width:355px){
+.screen{padding:10px}.split{gap:8px}.split .row{gap:4px}.split .row strong{font-size:21px}.split .grill strong{font-size:29px}.dial strong{font-size:23px}.dial svg{top:8px}.grill{padding:8px}.step{gap:7px}.cell strong{font-size:26px}.v4 .cell strong{font-size:22px}}
+@media(max-width:500px){header,main{width:96%}header{padding:14px 4px;gap:12px}nav{width:100%}nav a{text-align:center;flex:1;padding:11px 6px}main.single .screen{height:max(460px,calc(100dvh - 214px))}}
+</style>
+<header><div><h1>Iron Maven <span style="color:#92aaca;font-weight:400">/ Compact views</span></h1><p>Sample cook in °F · Tap a reading for sensor details.</p></div><nav></nav></header>
+<main></main><dialog aria-label="Reading details"></dialog>
+<script>
+const names=['Chicken','Turkey','Roast','Grill'], ids=['P1','P2','Wired','Chamber'], colors=['#55f3bd','#ff95ca','#baa1ff','#59ceff'],temps=[152,144,138,247],goals=[165,165,160,250]
+const titles=['Three across','Reading list','Side by side','Mini gauges','Progress bars','Food first']
+const flame='<span class="fire"><svg viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 24C2 24 1 14 7 9q0 4 3 4Q8 8 14 2c0 7 8 8 7 15q-1 7-9 7Z"/><path d="M12 24q-6-2 1-9 5 7-1 9Z"/></svg>Grill</span>'
+const grill='<button class="grill" data-i="3">'+flame+'<strong>247°</strong><span class="target">Set 250°</span></button>'
+function probes(v){
+ return [0,1,2].map(i=>{
+ const start='<button data-i="'+i+'" style="--tone:'+colors[i]+'" class="',name='<span class="name">'+names[i]+'</span>', temp='<strong>'+temps[i]+'°</strong>',target=goals[i]+'°',pct=100*temps[i]/goals[i]
+ const dial='<div class="dial"><svg viewBox="0 0 110 60"><path d="M6 55a49 49 0 0 1 98 0" stroke="#354560" stroke-width="8" fill="none" stroke-linecap="round" id="arc'+i+'"/><path d="M6 55a49 49 0 0 1 98 0" fill="none" stroke="var(--tone)" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="'+pct+' 100"/></svg>'+temp+'</div>'
+ if(v===2||v===3)return start+'row">'+(v===2?'<span class="id">'+ids[i]+'</span>':'')+name+temp+'<span class="target">'+(v===3?'/ ':'')+target+'</span></button>'
+ if(v===5)return start+'step">'+name+temp+'<span class="track"><i style="width:'+pct+'%"></i></span><span class="target">'+target+'</span></button>'
+ return start+'cell">'+name+(v===4?dial:temp)+'<span class="target">Goal '+target+'</span></button>'
+ }).join('')
+}
+function readings(v){
+ const food='<h2>Food probes'+(v===2?'<span>Now</span><span>Goal</span>':'')+'</h2><div class="'+([2,3,5].includes(v)?'rows':'cols')+'">'+probes(v)+'</div>'
+ return v===3?'<div class="split">'+grill+'<div>'+food+'</div></div>':v===6?food+grill:grill+food
+}
+function graph(){
+ let svg='',labels=''
+ const y=t=>(270-t)/230*100
+ for(const t of [250,150,50]){
+ labels+='<span class="axis" style="top:'+y(t)+'%">'+t+'°</span>'
+ svg+='<path d="M0 '+y(t)+'H320" stroke="#273951"/>'
+ }
+ colors.forEach((color,i)=>{
+ let d=''
+ for(let n=0;n<=160;n++){
+ const t=n*.75,val=i===3?247+Math.min(0,Math.max(-25,(t-99)*3))+5*Math.sin((t-120)*.51)+2*Math.sin((t-120)*.49)-14*Math.exp(-((t-90)**2)/7):temps[i]-90*(1-t/120)**[1.52,1.28,1.16][i]
+ d+=(n?'L':'M')+n*2+' '+y(val).toFixed(2)
+ }
+ svg+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>'
+ })
+ return '<div class="chart"><div class="flex"><b>Cook history</b><small>2h elapsed</small></div><div class="plot">'+labels+'<svg viewBox="0 0 320 100" preserveAspectRatio="none">'+svg+'</svg></div><footer><span>Start</span><span>1h</span><span>Now</span></footer></div>'
+}
+function render(){
+ const sel=Number(location.hash.slice(1))||0
+ document.querySelector('nav').innerHTML=['All',1,2,3,4,5,6].map((s,i)=>'<a href="#'+i+'" class="'+(sel===i?'active':'')+'">'+s+'</a>').join('')
+ const main=document.querySelector('main')
+ main.className=sel?'single':''
+ main.innerHTML=titles.map((title,i)=>{let v=i+1;return sel&&sel!==v?'':'<article class="v'+v+'"><a class="caption" href="#'+(sel?0:v)+'"><div><b>0'+v+'</b>'+title+'</div><span>'+(sel?'Compare all':'Open ↗')+'</span></a><div class="screen">'+readings(v)+graph()+'</div></article>'}).join('')
+ window.scrollTo(0,0)
+}
+const modal=document.querySelector('dialog')
+document.onclick=e=>{
+ const btn=e.target.closest('[data-i]')
+ if(!btn)return
+ const i=Number(btn.dataset.i)
+ const data=i===3?{'Grill chamber':247,'Grill setpoint':250,'P1 ambient':242,'P2 ambient':254,'Pit average':247.7}:{'Food temperature':temps[i],Target:goals[i],...(i===2?{}:{Ambient:[242,254][i],...Object.fromEntries((i?[144,145,147,150,153]:[155,153,152,155,159]).map((v,j)=>['Sensor '+(j+1),v]))})}
+ modal.innerHTML='<b style="font-size:21px;color:'+colors[i]+'">'+names[i]+' · '+ids[i]+'</b>'+Object.entries(data).map(([k,v])=>'<div class="detail">'+k+'<b>'+v+'°F</b></div>').join('')+'<button>Done</button>'
+ modal.querySelector('button').onclick=()=>modal.close()
+ modal.showModal()
+}
+onhashchange=render
+render()
+</script>
+</html>

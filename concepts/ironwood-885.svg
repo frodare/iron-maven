@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 478" role="img" aria-labelledby="title">
+<title id="title">Ironwood 885 front elevation, illustrative cutaway and sensor locations. Sample readings in Fahrenheit.</title>
+<defs>
+ <g id="pin" stroke="currentColor" fill="#051225"><circle r="14" stroke-width="2.5"/><path d="M-20 0H20M0 -20V20" stroke-width="1.7"/><circle r="5" fill="currentColor"/></g>
+ <g id="wheel" fill="#0a1a2b"><circle r="32"/><circle r="23"/><circle r="6"/></g>
+ <g id="leg" fill="#0a1a2b"><path d="M136 182L70 415L96 416L158 187Z"/><path d="M74 396L99 402" fill="none" stroke-width="1.3"/><circle cx="132" cy="236" r="3"/><circle cx="137" cy="219" r="3"/></g>
+ </defs>
+<rect width="800" height="478" fill="#050d18"/>
+<g transform="translate(140 12)" stroke="#b5e6ff" stroke-width="2" stroke-linejoin="round">
+ <g fill="none" stroke="#6697b7" stroke-dasharray="7 4"><path d="M147 233L105 387H125L169 232M363 230L402 383H426L387 229"/><circle cx="406" cy="382" r="27"/><circle cx="108" cy="390" r="13"/></g>
+ <path d="M124 23H390Q405 23 405 99V198Q405 231 383 237H132Q108 232 108 190V90Q108 23 124 23Z" fill="#0a1a2b"/>
+ <path d="M108 112H15V126H38L108 158Z" fill="#0a1a2b"/><path d="M16 116H107M55 127H106M87 133H98V139Z" fill="none"/>
+ <path d="M108 189L99 196V217M80 229L99 207L114 228" fill="none"/><path d="M77 226H118L111 277H84Z" fill="#0a1a2b"/><path d="M78 232H116M82 257H113M84 271H111"/>
+ <path d="M405 102L415 85H504L500 245H404Z" fill="#0a1a2b"/><path d="M405 102H493L498 94H505M414 94H500M495 102V244" fill="none"/>
+ <rect x="421" y="115" width="67" height="34" rx="3" fill="#0a1a2b"/><rect x="439" y="121" width="23" height="13" fill="#0a1a2b" stroke="#92d9fa"/><circle cx="475" cy="128" r="6" fill="#0a1a2b"/><circle cx="431" cy="128" r="3"/><path d="M428 142H432M437 142H441M446 142H450M455 142H459M470 142H480" stroke-width="1.5"/>
+ <path d="M145 22V19H161V22M350 22V19H366V22" fill="none"/>
+ <path d="M110 134V77Q110 24 119 23H394Q404 23 404 79V134Z" fill="#0a1a2b"/>
+ <path d="M119 26Q114 40 115 132M393 26Q398 44 397 132" fill="none" stroke="#92d9fa"/>
+ <g fill="none" stroke="#71a8c6" stroke-width="1.5">
+ <path d="M128 92H387M124 156H392" stroke-dasharray="10 6"/>
+ <path d="M268 25L242 50L273 75L237 107L254 119" stroke="#91c4df"/>
+ <path d="M263 34H388V106"/>
+ </g>
+ <path d="M132 119H375V127H132Z" fill="#0a1a2b"/><path d="M135 120H374M141 117V129M366 117V129" stroke="#92d9fa" stroke-width="1.5"/>
+ <use href="#leg"/><use href="#leg" transform="translate(513 0) scale(-1 1)"/>
+ <path d="M136 181H375L395 255H116Z" fill="#0a1a2b"/>
+ <path d="M137 185L120 251M374 185L391 251" stroke-width="2"/>
+ <path d="M145 201H182M145 210H182M145 219H182M123 246H389" stroke="#79acca" stroke-width="1.5"/>
+ <path d="M223 207H290L294 226H219Z" fill="none" stroke="#79acca"/>
+ <path d="M70 414H97L88 423H76L74 432H63Z" fill="#0a1a2b"/>
+ <use href="#wheel" transform="translate(72 435) scale(.44)"/><use href="#wheel" transform="translate(433 420)"/>
+</g>
+<g fill="none" stroke-width="2.8">
+ <path stroke="#36f5b5" d="M24 111H270L306 147H309"/><use href="#pin" x="309" y="147" color="#36f5b5"/>
+ <path stroke="#43d9ff" d="M776 111H569L530 72H508"/><use href="#pin" x="508" y="72" color="#43d9ff"/>
+ <path stroke="#ff759c" d="M24 330H156L315 171H379"/><use href="#pin" x="379" y="171" color="#ff759c"/>
+ <path stroke="#b293ff" d="M776 330H598L428 160H437"/><use href="#pin" x="437" y="160" color="#b293ff"/>
+</g>
+<g font-family="Menlo,monospace" font-size="31" fill="#d1e9fa">
+ <text x="24" y="47">P1 AIR</text><text x="776" y="47" text-anchor="end">CHAMBER</text>
+ <text x="24" y="375">P2 AIR</text><text x="776" y="375" text-anchor="end">WIRED FOOD</text>
+</g>
+<g font-family="Menlo,monospace" font-weight="bold" font-size="46">
+ <text x="23" y="98" fill="#36f5b5">242°</text><text x="778" y="98" text-anchor="end" fill="#43d9ff">247°</text>
+ <text x="23" y="430" fill="#ff759c">254°</text><text x="778" y="430" text-anchor="end" fill="#b293ff">138°</text>
+</g></svg>

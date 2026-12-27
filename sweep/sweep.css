@@ -58,3 +58,121 @@ dialog div{margin-top:20px}
 #app #focus article,#edit{padding:10px;gap:7px}
 #app #focus svg.gauge{height:94px}
 }
+
+/* Iron Maven · Afterglow */
+:root{background:#050505}
+#app.sweep{--bg:#090909;--rail:#101010;--edge:#262626;--air:#41e5ff;--a:#42ffb4;--b:#ff628c;--c:#bc98ff;--set:#ffc160;--muted:#bdbdbd;--ink:#f6f6f6;background:var(--bg)}
+#app .layout:has(aside:not([hidden])){display:flex;flex-direction:column}
+#app aside{grid-template-columns:1fr;grid-template-rows:auto;grid-auto-rows:auto;background:transparent}
+#app aside article{display:flex;flex-direction:row;align-items:center;justify-content:start;gap:10px;min-height:46px;padding:6px 15px;border:0;border-bottom:1px solid var(--edge);background:linear-gradient(95deg,color-mix(in srgb,var(--tone) 6%,transparent),transparent 60%);color:var(--muted)}
+#app aside article:hover,#app aside article:focus-visible{background-color:#191919}
+#app aside b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tone);text-shadow:0 0 14px color-mix(in srgb,var(--tone) 28%,transparent)}
+#app aside strong{font:650 25px/1 var(--mono);color:var(--ink);letter-spacing:-1.5px;margin-left:auto;white-space:nowrap}
+#app aside .set{font:500 16px system-ui;color:#ddd;gap:6px;white-space:nowrap;min-width:68px;justify-content:end}
+#app .battery{margin:0;flex:none;font-size:0}
+#app .battery i{width:20px;height:11px}
+#app aside [data-id="3"]{justify-content:space-between;background:radial-gradient(ellipse 65% 150% at 0 75%,#41e5ff1a,transparent),#0b0b0b;min-height:94px}
+#app aside [data-id="3"] b{display:flex;gap:7px;align-items:center;color:#ddd;font-size:16px;margin-bottom:5px}
+#app aside [data-id="3"] strong{font-size:46px;letter-spacing:-3px;color:var(--air);text-shadow:0 0 17px #41e5ff50}
+#app aside [data-id="3"] .set{color:var(--set);font-size:18px;font-weight:650;margin-bottom:9px}
+.pellets{display:flex;gap:6px;align-items:center;font-size:15px;color:#ddd}
+.pellets i{width:clamp(36px,14cqw,82px);height:8px;background:linear-gradient(90deg,var(--set) var(--level),#444 0);mask:repeating-linear-gradient(90deg,black 0 8%,transparent 8% 10%)}
+.track{width:21%;flex:none;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--tone) 32%,transparent))}
+#app section{flex:1;padding:0;gap:0}
+#app .tools,#historyTools{padding:4px 12px;border-bottom:1px solid var(--edge)}
+#app .ranges{width:auto;gap:12px;font:14px system-ui}
+#filters{display:flex}
+#filters button{font-size:15px;color:var(--muted);padding:0 10px;border-radius:6px;min-height:36px}
+#filters button[aria-pressed=true]{background:#133136;color:var(--air)}
+#app .plot{background:#040404}
+#app .plot svg{font:500 14px system-ui}
+#app .plot .trace{filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 48%,transparent))}
+#app .plot .axis{stroke:#040404;stroke-width:5;paint-order:stroke;stroke-linejoin:round}
+#app .dash [stroke="var(--a)"]{stroke-dasharray:6 18}
+#app .dash [stroke="var(--b)"]{stroke-dasharray:6 18;stroke-dashoffset:-8}
+#app .dash [stroke="var(--c)"]{stroke-dasharray:6 18;stroke-dashoffset:-16}
+#app .sample,#app #legend,#app footer{font:14px system-ui;gap:6px 14px;padding:9px 14px}
+#app footer{background:#101010;min-height:46px}
+#app .sample:empty,.layout:has(aside:not([hidden])) :is(#legend,.key),#app:has(aside:not([hidden])) #fuel{display:none}
+#app .key{padding:8px 14px;font-size:13px}
+#settings,dialog,#account,#clock{background:#101010;color:#eee;border-color:#333}
+#edit input:not([type=checkbox]),#clock input{background:#060606;border-color:#444}
+#app #focus .arch{display:flex;flex-direction:column-reverse;gap:10px}
+#app #focus .track{width:100%}
+#app #focus .reading{flex-direction:row;justify-content:space-between}
+#app #focus .value{text-shadow:0 0 14px color-mix(in srgb,var(--tone) 30%,transparent)}
+#app #focus .set{font-size:17px}
+#app #focus article{gap:14px}
+#app .sensors span,#app .metrics,#app #edit small,#device,#app .head small{font-size:13px}
+#app .sensors small{font-size:12px}
+@container(min-width:731px){
+ #app aside{grid-template-columns:42% 1fr;grid-template-rows:repeat(3,1fr)}
+ #app aside [data-id="3"]{grid-row:1/4;border-right:1px solid var(--edge);padding-inline:20px}
+ #app aside [data-id="3"] strong{font-size:clamp(42px,5cqw,64px)}
+ #app aside .track{width:24%;max-width:136px}
+ #app .layout:has(#settings:not([hidden])){grid-template-columns:300px 1fr}
+}
+@container(max-width:470px){
+ #app aside article{gap:6px;padding-inline:9px}
+ #app aside .track{width:16%}
+ #app aside strong{font-size:22px}
+ #app aside .set{font-size:15px;min-width:54px}
+ #app aside [data-id="3"] strong{font-size:38px}
+ #app aside b{font-size:16px}
+ #app .ranges{gap:8px}
+ #filters button{padding-inline:6px}
+ #app .tools{padding-inline:7px}
+ #app #expand{display:none}
+ #app .sample{font-size:13px;gap:4px 10px}
+}
+
+/* Reserve the header and status row, then give the plot the remaining space. */
+#frame #app{height:100vh;height:100dvh;min-height:0}
+#app>header,#app>footer,#app .tools,#app #historyTools,#app .layout>aside{flex:none}
+#frame #app .layout,#frame #app section,#frame #app .plot{min-height:0}
+#app .layout{grid-template-rows:minmax(0,1fr)}
+#app .layout>section{flex:1 1 0}
+#app .plot{flex:1 1 0}
+#app .layout>aside{grid-auto-rows:max-content}
+#app #settings{flex:none}
+#app #settings:not(:has(#schematic)){flex-wrap:nowrap}
+#app .layout:has(#settings:not([hidden])) #focus .track{max-height:46px}
+@media(max-height:700px){
+ #app:not(:has(#historyTools)) #focus article{padding:9px;gap:6px}
+ #app:not(:has(#historyTools)) #edit{padding:9px;gap:6px}
+ #app:not(:has(#historyTools)) #focus .arch{gap:3px}
+ #app .sample,#app #legend,#app footer,#app .key{padding-block:4px}
+ #app header{padding-block:6px}
+}
+@container(max-width:730px){
+ #app:not(:has(#historyTools)) #settings{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+ #app:not(:has(#historyTools)) #edit{gap:5px;padding:7px}
+ #app:not(:has(#historyTools)) #focus .reading{flex-wrap:wrap}
+ #app:not(:has(#historyTools)) #focus .sensors{flex-wrap:wrap}
+ #app:not(:has(#historyTools)) .key{display:none}
+ #app:not(:has(#historyTools)) #legend,#app:not(:has(#historyTools)) .sample{gap:4px 9px;padding:4px 8px}
+}
+@media(max-height:540px) and (min-width:731px){
+ #app:not(:has(#historyTools)) #focus article{padding-block:5px;gap:3px}
+ #app:not(:has(#historyTools)) #edit{padding-block:4px;gap:4px}
+ #app:not(:has(#historyTools)) #edit input:not([type=checkbox]){margin-top:2px;padding:6px}
+}
+
+#account .demoEntry{background:#41e5ff0b;border:1px solid #41e5ff40;border-radius:9px;padding:8px 12px;gap:4px;margin:10px 0}
+#account #startDemo{color:#41e5ff;text-align:left;min-height:40px;font-weight:650;font-size:16px}
+.demoEntry small,#simulation p{color:#ccc;font:14px/1.4 system-ui}
+#simulation{width:min(94vw,375px);font:16px system-ui}
+#simulation h3{margin:0}
+#simulation div{margin-top:14px;gap:8px}
+#simulation button{background:#242424;border-radius:7px;min-height:44px;padding:0 10px;flex:1;font-weight:600}
+#simulation [aria-pressed=true],#simulation [data-close]{color:#051013;background:#41e5ff}
+#simulation #returnLive,#progress,#app.simulated #mode{color:#ffc160}
+#app.simulated #mode{font-weight:650}
+#app.simulated.full #title:before{content:'DEMO · ';color:#ffc160}
+
+#app .battery{align-items:center;line-height:1}
+#app .battery i:after{top:50%;transform:translateY(-50%);height:48%;width:2px;right:-4px;border-radius:0 1px 1px 0}
+#app .plot g.trace{filter:drop-shadow(0 0 4.5px color-mix(in srgb,currentColor 60%,transparent))}
+#app .plot :is(.trace,.thin) path{stroke-linejoin:round;stroke-linecap:round;shape-rendering:geometricPrecision}
+#app .plot .axis{stroke-width:3}
+#app .track{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--tone) 42%,transparent))}

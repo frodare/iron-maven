@@ -78,6 +78,20 @@ struct GrillDevice:Identifiable {
     let id:String
     let name:String
 }
+enum GrillEvent {
+    case status(String)
+    case sample(GrillSample?)
+}
+
+@MainActor protocol GrillService: AnyObject {
+    var onEvent: ((GrillEvent)->Void)? { get set }
+    func login(_ email:String,_ password:String,completion:@escaping (Result<[GrillDevice],Error>)->Void)
+    func connect(_ device:GrillDevice)
+    func suspendFeed()
+    // Stop delivery from the previous session, including pending login callbacks.
+    func close()
+}
+
 @MainActor final class WiFire:ObservableObject {
     @Published var devices=[GrillDevice]()
     @Published var state="Connect Traeger"
@@ -85,6 +99,85 @@ struct GrillDevice:Identifiable {
     @Published var busy=false
     @Published var selection:GrillDevice?
     var points=[GrillSample]()
+    private let service:any GrillService
+
+    init(service:(any GrillService)?=nil) {
+        self.service=service ?? LiveGrillService()
+        self.service.onEvent={ [weak self] event in
+            guard let self else{return}
+            switch event {
+            case .status(let message):
+                if self.state != message {self.state=message}
+            case .sample(let sample):
+                guard let sample else {self.latest=nil;return}
+                if let last=self.points.last, sample.date<=last.date {return}
+                self.points.append(sample)
+                if self.points.count>10_000 {self.points.removeFirst(500)}
+                self.latest=sample
+            }
+        }
+    }
+
+    func suspendFeed() {
+        service.suspendFeed()
+        latest=nil
+    }
+    func resumeFeed() {
+        if let selection {service.connect(selection)}
+    }
+    func close() {
+        service.close()
+        state="Connect Traeger"
+        busy=false
+        selection=nil
+        devices=[]
+        latest=nil
+        points=[]
+    }
+
+    func login(_ email:String,_ password:String,success:(()->Void)?=nil) {
+        close()
+        busy=true
+        state="Signing in to Traeger…"
+        service.login(email,password){ [weak self] result in
+            guard let self else{return}
+            self.busy=false
+            switch result {
+            case .success(let devices):
+                self.devices=devices
+                self.state="Choose your grill"
+                if devices.count==1 {self.connect(devices[0])}
+                success?()
+            case .failure(let error):
+                self.state=(error as? Problem)?.localizedDescription ?? "WiFIRE sign-in failed. Check your connection."
+            }
+        }
+    }
+
+    func connect(_ device:GrillDevice) {
+        guard devices.contains(where:{$0.id==device.id}) else{return}
+        if selection?.id != device.id {points=[]}
+        selection=device
+        latest=nil
+        service.connect(device)
+    }
+
+    func demo(_ now:Date) {
+        close()
+        selection=GrillDevice(id:"demo",name:"Ironwood 885")
+        for i in 0...90 {
+            let x=Double(i)
+            let setpoint=Double(i<48 ? 225:250)
+            let temp=225+7*sin(x/3)+max(0,min(25,(x-48)*2))
+            points.append(GrillSample(date:now.addingTimeInterval((x-90)*30),pit:temp,setpoint:setpoint,unit:"F",pellets:84-i/5))
+        }
+        latest=points.last
+        state="Simulated"
+    }
+}
+
+@MainActor final class LiveGrillService:GrillService {
+    var onEvent:((GrillEvent)->Void)?
     private var token=""
     private var worker:Task<Void,Never>?
     private var socket:URLSessionWebSocketTask?
@@ -113,23 +206,19 @@ struct GrillDevice:Identifiable {
         }
         return json
     }
-    func close(){
+    func suspendFeed(){
         worker?.cancel()
         worker=nil
         socket?.cancel(with:.goingAway,reason:nil)
         socket=nil
-        token=""
-        state="Connect Traeger"
-        busy=false
-        selection=nil
-        devices=[]
-        latest=nil
-        points=[]
     }
-    func login(_ email:String,_ password:String,success:(()->Void)?=nil){
+    func close(){
+        suspendFeed()
+        token=""
+    }
+
+    func login(_ email:String,_ password:String,completion:@escaping (Result<[GrillDevice],Error>)->Void){
         close()
-        busy=true
-        state="Signing in to Traeger…"
         worker=Task {
             do {
                 let result=try await api(.login,body:["username":email.trimmingCharacters(in:.whitespacesAndNewlines),"password":password])
@@ -142,35 +231,29 @@ struct GrillDevice:Identifiable {
                 }
                 guard !items.isEmpty else {throw Problem("No grills linked to this Traeger account.")}
                 try Task.checkCancellation()
-                devices=items
-                success?()
-                busy=false
-                state="Choose your grill"
                 worker=nil
-                if items.count==1 {connect(items[0])}
+                completion(.success(items))
             } catch {
                 guard !Task.isCancelled else{return}
                 token=""
-                busy=false
-                state=(error as? Problem)?.localizedDescription ?? "WiFIRE sign-in failed. Check your connection."
                 worker=nil
+                completion(.failure(error))
             }
         }
     }
+
     func connect(_ device:GrillDevice){
         worker?.cancel()
         socket?.cancel(with:.goingAway,reason:nil)
-        if selection?.id != device.id {points=[]}
-        selection=device
-        latest=nil
+        socket=nil
         worker=Task {
             var delay=5
             while !Task.isCancelled {
-                state="Connecting to WiFIRE…"
+                onEvent?(.status("Connecting to WiFIRE…"))
                 do {
                     let info=try await api(.mqtt,body:[:])
                     guard let text=info["signedUrl"] as? String,let url=URL(string:text),
-                          url.scheme=="wss",url.host?.hasSuffix(".amazonaws.com")==true,url.path=="/mqtt",
+                          url.scheme=="wss",url.host?.range(of:"^[a-z0-9-]+\\.iot\\.[a-z0-9-]+\\.amazonaws\\.com$",options:.regularExpression) != nil,url.path=="/mqtt",
                           url.user==nil,url.password==nil,url.port==nil || url.port==443 else{throw Problem("Unexpected WiFIRE connection address.")}
                     let ws=session.webSocketTask(with:url,protocols:["mqtt"])
                     socket=ws
@@ -179,9 +262,10 @@ struct GrillDevice:Identifiable {
                 } catch {
                     guard !Task.isCancelled else{return}
                     socket?.cancel(with:.goingAway,reason:nil)
-                    latest=nil
-                    if let issue=error as? Problem {state=issue.localizedDescription;return}
-                    state="WiFIRE disconnected · retry in \(delay)s"
+                    socket=nil
+                    onEvent?(.sample(nil))
+                    if let issue=error as? Problem {onEvent?(.status(issue.localizedDescription));return}
+                    onEvent?(.status("WiFIRE disconnected · retry in \(delay)s"))
                     try? await Task.sleep(for:.seconds(delay))
                     delay=min(90,delay*2)
                 }
@@ -210,28 +294,57 @@ struct GrillDevice:Identifiable {
             last=Date()
             guard case .data(let bytes)=message else{continue}
             let before=stream.subscribed
-            let replies=try stream.process(bytes){r in
-                guard let r else {latest=nil;state="Grill offline";return}
-                if let previous=points.last, r.date<=previous.date {return}
-                points.append(r)
-                if points.count>10000 {points.removeFirst(500)}
-                latest=r
-                state="WiFIRE connected"
+            var reported=false
+            let replies=try stream.process(bytes){sample in
+                reported=true
+                onEvent?(.sample(sample))
+                onEvent?(.status(sample == nil ? "Grill offline" : "WiFIRE connected"))
             }
-            if stream.subscribed && !before && latest==nil {state="Waiting for grill report"}
+            if stream.subscribed && !before && !reported {onEvent?(.status("Waiting for grill report"))}
             for reply in replies {try await ws.send(.data(reply))}
         }
     }
-    func demo(_ now:Date) {
+}
+
+@MainActor final class StubGrillService:GrillService {
+    var onEvent:((GrillEvent)->Void)?
+    private let interval:Duration
+    private var worker:Task<Void,Never>?
+    private var devices:[GrillDevice]=[]
+
+    init(interval:Duration = .seconds(2)) {self.interval=interval}
+
+    func login(_ email:String,_ password:String,completion:@escaping (Result<[GrillDevice],Error>)->Void) {
         close()
-        selection=GrillDevice(id:"demo",name:"Ironwood 885")
-        for i in 0...90 {
-            let x=Double(i)
-            let setpoint=Double(i<48 ? 225:250)
-            let temp=225+7*sin(x/3)+max(0,min(25,(x-48)*2))
-            points.append(GrillSample(date:now.addingTimeInterval((x-90)*30),pit:temp,setpoint:setpoint,unit:"F",pellets:84-i/5))
+        devices=[GrillDevice(id:"stub-885",name:"Simulated Ironwood 885"),
+                 GrillDevice(id:"stub-650",name:"Simulated Ironwood 650")]
+        completion(.success(devices))
+    }
+
+    func connect(_ device:GrillDevice) {
+        guard let grill=devices.firstIndex(where:{$0.id==device.id}) else{return}
+        worker?.cancel()
+        onEvent?(.status("Connecting to simulated grill…"))
+        worker=Task { [weak self,interval] in
+            var index=0
+            while !Task.isCancelled {
+                do {try await Task.sleep(for:interval)} catch {return}
+                guard let self,!Task.isCancelled else{return}
+                let setpoint=Double(grill == 0 ? 225 : 250)
+                let sample=GrillSample(date:Date(),pit:setpoint+6*sin(Double(index)/4),
+                    setpoint:setpoint,unit:"F",pellets:84-grill*20-(index/12)%25,
+                    food:138+Double(index%60)*0.4,foodTarget:165)
+                self.onEvent?(.sample(sample))
+                self.onEvent?(.status("Simulated grill connected"))
+                index+=1
+            }
         }
-        latest=points.last
-        state="Simulated"
+    }
+
+    func suspendFeed() { worker?.cancel();worker=nil }
+    func close() {
+        worker?.cancel()
+        worker=nil
+        devices=[]
     }
 }

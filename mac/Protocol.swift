@@ -202,6 +202,8 @@ struct Subscriber {
 }
 
 struct History {
+    // Keep enough data for a long cook while bounding memory and chart work.
+    static let maximumSamples = 4_320 // 36 hours at the expected 30 second report rate
     var points=[Reading]()
     mutating func record(_ r:Reading) {
         if let last=points.last {
@@ -212,7 +214,7 @@ struct History {
             }
         }
         points.append(r)
-        if points.count>10000 {points.removeFirst(500)}
+        if points.count>Self.maximumSamples {points.removeFirst(Self.maximumSamples/10)}
     }
     func forecast(_ r:Reading)->(Date,String)? {
         guard r.active else{return nil}

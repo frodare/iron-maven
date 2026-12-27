@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Maven · Ironwood 885 preview</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#1a2a3e;--ice:#43d9ff;--gold:#ffc05c;--muted:#aec3da;--mono:ui-monospace,Menlo,monospace}
+body{margin:0;background:#010409;color:#f0f6ff;font:15px/1.22 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:none;padding:0;border:none;touch-action:manipulation}
+button{min-height:42px;border-radius:8px}
+button:disabled{opacity:.52;cursor:default}
+button:not(:disabled):hover,a:hover{background-color:#20354b}
+button:not(:disabled):active{filter:brightness(1.5)}
+[hidden]{display:none!important}
+main{width:min(100%,510px);margin:auto;display:flex;flex-direction:column;background:linear-gradient(#0a1524,#03070f);min-height:100dvh}
+header,.flex,footer,.set,.group,.modes,.legend,.test{display:flex;align-items:center;gap:7px;justify-content:space-between}
+header{padding:0 12px 0 4px;background:linear-gradient(110deg,#092338,#061220 70%);height:50px;border-bottom:1px solid #17425a}
+header a{font-size:30px;text-align:center;width:32px;line-height:44px;color:var(--ice)}
+header svg{width:21px;color:var(--ice)}
+strong{font:650 27px/1 var(--mono);letter-spacing:-1.4px}
+header strong{color:var(--ice);text-shadow:0 0 14px #43d9ff66}
+.fuel{margin-left:auto;color:#d3deed}
+.fuel i{width:clamp(45px,14vw,78px);height:8px;background:linear-gradient(90deg,var(--gold) var(--fuel),#334459 var(--fuel));mask:repeating-linear-gradient(90deg,black 0 8%,transparent 8% 10%)}
+.set{padding:9px 12px;font-size:17px;font-weight:600;cursor:text}
+.group{color:var(--gold);border:1px solid #78582e;border-radius:9px;background:#211c15;padding:0 11px 0 0;gap:0;font:600 22px var(--mono)}
+.group:focus-within{border-color:var(--gold);box-shadow:0 0 9px #ffc05c22}
+.group svg{width:16px;margin-left:9px}
+.group:has(:disabled){opacity:.58}
+.group:has(:disabled) svg{visibility:hidden}
+#goal{color:inherit;font:inherit;width:62px;text-align:right;height:44px;outline:none;background:none;border:0;padding:0 2px 0 0}
+dialog{width:min(350px,92%);background:#0b1625;color:white;border:1px solid #314963;padding:20px;border-radius:15px}
+dialog::backdrop{background:#01050ace}
+dialog h2{margin:0;font-size:21px}
+dialog p{margin:12px 0 20px;color:#c2d3e8;font-size:16px;line-height:1.4}
+dialog button{flex:1;background:#1b3046;min-height:46px;font-weight:600}
+#accept{background:var(--gold);color:#160e04}
+#accept.danger{background:#ff948f}
+.modes{padding:0 12px 9px;gap:6px}
+.modes button{flex:1;display:grid;place-content:center;gap:3px;height:56px;font-weight:600;border:1px solid #253850;background:#0e1929}
+.modes span{font-size:15px;font-weight:450;color:var(--muted)}
+.modes button[aria-pressed=true]{background:#0b3041;color:var(--ice);border-color:#267999}
+.modes .stop{color:#ff958f;border-color:#663739;background:#20141c;flex:.82}
+#smoke:disabled{opacity:.78}
+#smoke:disabled span{color:var(--gold)}
+.extras,footer,.edit,.test{padding:0 12px;border-top:1px solid var(--edge)}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.extras button{color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.extras button+button{border-left:1px solid var(--edge);padding-left:10px;border-radius:0}
+.extras b{color:#ecf5ff}
+.extras button[aria-expanded=true],footer button{color:var(--ice)}
+.edit{display:flex;align-items:center;justify-content:space-around;gap:5px;padding-block:6px;background:#0c1726}
+.edit button{background:#1b3046;flex:1}
+.view{border-top:1px solid var(--edge);background:#050d18;border-bottom:1px solid var(--edge)}
+#front{display:block;width:100%}
+.view .legend{margin:0;padding:6px 12px 10px}
+.legend span{margin-right:auto;color:#c6d9ed}
+.legend i{max-width:42%}
+#front{user-select:none;-webkit-user-select:none}
+#front .leaders path{filter:drop-shadow(0 1px 1px #04091b)}
+.hit{cursor:grab;touch-action:none;fill:transparent;pointer-events:all}
+.hit:active{cursor:grabbing}
+.hit:focus-visible{outline:2px solid white}
+
+.legend{color:var(--muted);margin-top:8px}
+.legend i{flex:1;height:7px;border-radius:6px;background:linear-gradient(90deg,#2347ae,#1fbabb,#fdbc43,#f34047)}
+section{position:relative;flex:1;min-height:184px}
+section canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.ambient{color:var(--muted);display:flex;align-items:center;gap:7px}
+.ambient:before{content:'';width:26px;height:14px;border-radius:10px;background:radial-gradient(circle at 7px,#bed0e6 4px,transparent 5px),#2a3b4d}
+.ambient[aria-pressed=true]:before{background:radial-gradient(circle at 19px,#041120 4px,transparent 5px),var(--ice)}
+.test{font-size:15px;color:var(--muted);background:#070e19}
+.test button[aria-pressed=true]{color:var(--gold)}
+#notice{position:fixed;z-index:5;max-width:min(450px,94%);width:max-content;bottom:18px;left:50%;transform:translateX(-50%);background:#351a22;color:#ffdbd7;border:1px solid #cd6568;border-radius:9px;padding:12px 16px;box-shadow:0 5px 22px #0008}
+main{container-type:inline-size}@container(max-width:365px){.modes,.extras,.set,.test{padding-inline:6px;gap:4px}.modes button{font-size:15px}.extras button+button{padding-left:4px}#phase{font-size:15px}header strong{font-size:23px}.fuel{gap:4px}header{gap:3px;padding:0 6px 0 0}}
+</style>
+<script src="themes.js"></script><script src="lineup.js"></script>
+<script>
+const redesigned=new URLSearchParams(location.search).get('design')==='2'
+if(redesigned)document.write('<link rel="stylesheet" href="lineup.css">')
+</script>
+<main>
+<header><a href="gauge-09.html" aria-label="Back to dashboard">‹</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 23C2 23 1 14 7 9q0 4 3 4Q8 8 14 1c0 7 8 8 7 15q-1 7-9 7Z"/><path d="M12 23q-6-2 1-9 5 7-1 9Z"/></svg><strong>247°</strong><span id="phase">Cooking</span><span class="flex fuel">Pellets <i></i><span id="percent"></span></span></header>
+<label class="set" for="goal">Set temperature<span class="group"><input id="goal" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Set temperature in Fahrenheit, 165 to 500 in 5 degree steps">°F<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1ZM14 6l4 4"/></svg></span></label>
+<div class="modes">
+<button id="smoke">Super Smoke<span></span></button>
+<button id="warm">Keep Warm<span></span></button>
+<button id="stop" class="stop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin:auto"><path d="M12 2v10M7 5a9 9 0 1 0 10 0"/></svg>Shut down</button>
+</div>
+<div class="extras"><button id="timer">Timer <b>Off</b></button><button id="probe">Wired goal <b>160°</b></button></div>
+<div hidden class="edit" id="timerEdit"><button data-time="1">+1m</button><button data-time="5">+5m</button><button data-time="15">+15m</button><button data-time="30">+30m</button><button data-time="0">Clear</button></div>
+<div hidden class="edit" id="probeEdit"><button data-alarm="-5">−5°</button><button data-alarm="-1">−1°</button><b id="alarm"></b><button data-alarm="1">+1°</button><button data-alarm="5">+5°</button></div>
+<div class="view"><svg id="front" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 478" role="group" aria-labelledby="title">
+<title id="title">Ironwood 885 front elevation, illustrative cutaway and sensor locations. Sample readings in Fahrenheit.</title>
+<defs>
+ <g id="pin" stroke="currentColor" fill="#051225"><circle r="18" stroke="#051225" stroke-width="3"/><circle r="15" stroke-width="3.5"/><path d="M-20 0H20M0 -20V20" stroke-width="1.7"/><circle r="5" fill="currentColor"/></g>
+ <g id="wheel" fill="#0a1a2b"><circle r="32"/><circle r="23"/><circle r="6"/></g>
+ <g id="leg" fill="#0a1a2b"><path d="M136 182L70 415L96 416L158 187Z"/><path d="M74 396L99 402" fill="none" stroke-width="1.3"/><circle cx="132" cy="236" r="3"/><circle cx="137" cy="219" r="3"/></g>
+ <pattern id="pellets" width="22" height="16" patternUnits="userSpaceOnUse">
+  <rect width="22" height="16" fill="#633b1a"/>
+  <g stroke-linecap="round" stroke-width="5">
+   <path d="M3 5l8 -2M12 13l7 -2" stroke="#efaa4b"/>
+   <path d="M17 3l2 2M3 11l3 2" stroke="#ffce80"/>
+  </g>
+ </pattern>
+ <clipPath id="barrel"><path d="M126 28H388Q396 28 396 96V178H117V96Q117 28 126 28Z"/></clipPath>
+ </defs>
+<g transform="translate(140 12)" stroke="#b5e6ff" stroke-width="2" stroke-linejoin="round">
+ <g fill="none" stroke="#6697b7" stroke-dasharray="7 4"><path d="M147 233L105 387H125L169 232M363 230L402 383H426L387 229"/><circle cx="406" cy="382" r="27"/><circle cx="108" cy="390" r="13"/></g>
+ <path d="M124 23H390Q405 23 405 99V198Q405 231 383 237H132Q108 232 108 190V90Q108 23 124 23Z" fill="#0a1a2b"/>
+ <path d="M108 112H15V126H38L108 158Z" fill="#0a1a2b"/><path d="M16 116H107M55 127H106M87 133H98V139Z" fill="none"/>
+ <path d="M108 189L99 196V217M80 229L99 207L114 228" fill="none"/><path d="M77 226H118L111 277H84Z" fill="#0a1a2b"/><path d="M78 232H116M82 257H113M84 271H111"/>
+ <path d="M405 102L415 85H504L500 245H404Z" fill="#0a1a2b"/><path d="M405 102H493L498 94H505M414 94H500M495 102V244" fill="none"/>
+ <g id="hopper" stroke="none">
+  <rect x="410" y="154" width="80" height="86" fill="#050c17" stroke="#38516a" stroke-width="1.5"/>
+  <rect id="pelletFill" x="410" width="80" fill="url(#pellets)"/>
+  <path id="level" stroke="#ffd48c" stroke-width="3"/>
+ </g>
+ <rect x="421" y="115" width="67" height="34" rx="3" fill="#0a1a2b"/><rect x="439" y="121" width="23" height="13" fill="#0a1a2b" stroke="#92d9fa"/><circle cx="475" cy="128" r="6" fill="#0a1a2b"/><circle cx="431" cy="128" r="3"/><path d="M428 142H432M437 142H441M446 142H450M455 142H459M470 142H480" stroke-width="1.5"/>
+ <path d="M145 22V19H161V22M350 22V19H366V22" fill="none"/>
+ <path d="M110 134V77Q110 24 119 23H394Q404 23 404 79V134Z" fill="#0a1a2b"/>
+ <path d="M119 26Q114 40 115 132M393 26Q398 44 397 132" fill="none" stroke="#92d9fa"/>
+ <foreignObject x="117" y="28" width="279" height="150" clip-path="url(#barrel)" pointer-events="none">
+  <canvas xmlns="http://www.w3.org/1999/xhtml" id="overlay" width="192" height="88" style="width:100%;height:100%;opacity:.93;display:block"></canvas>
+ </foreignObject>
+ <path d="M117 98H396M117 159H396" stroke="#041629" stroke-dasharray="9 5" opacity=".36"/>
+ <path d="M132 145H375V152H132Z" fill="#0a1a2b" stroke-width="1.6"/><path d="M141 144V153M366 144V153" stroke="#92d9fa" stroke-width="3"/>
+ <use href="#leg"/><use href="#leg" transform="translate(513 0) scale(-1 1)"/>
+ <path d="M136 181H375L395 255H116Z" fill="#0a1a2b"/>
+ <path d="M137 185L120 251M374 185L391 251" stroke-width="2"/>
+ <path d="M145 201H182M145 210H182M145 219H182M123 246H389" stroke="#79acca" stroke-width="1.5"/>
+ <path d="M223 207H290L294 226H219Z" fill="none" stroke="#79acca"/>
+ <path d="M70 414H97L88 423H76L74 432H63Z" fill="#0a1a2b"/>
+ <use href="#wheel" transform="translate(72 435) scale(.44)"/><use href="#wheel" transform="translate(433 420)"/>
+</g>
+<g class="leaders" fill="none" stroke-width="2.8">
+ <path stroke="#36f5b5" d="M24 111H270L306 147H309"/><use href="#pin" x="309" y="147" color="#36f5b5"/>
+ <path stroke="#43d9ff" d="M776 111H569L528 68.5H491.36"/><use href="#pin" x="491.36" y="68.5" color="#43d9ff"/>
+ <path stroke="#ff759c" d="M24 330H156L315 171H379"/><use href="#pin" x="379" y="171" color="#ff759c"/>
+ <path stroke="#b293ff" d="M776 330H598L428 160H437"/><use href="#pin" x="437" y="160" color="#b293ff"/>
+</g>
+<g font-family="Menlo,monospace" font-size="31" fill="#d1e9fa">
+ <text x="24" y="47">P1 AIR</text><text x="776" y="47" text-anchor="end">CHAMBER</text>
+ <text x="24" y="375">P2 AIR</text><text x="776" y="375" text-anchor="end">WIRED FOOD</text>
+</g>
+<g font-family="Menlo,monospace" font-weight="bold" font-size="46">
+ <text x="23" y="98" fill="#36f5b5">242°</text><text x="778" y="98" text-anchor="end" fill="#43d9ff">247°</text>
+ <text x="23" y="430" fill="#ff759c">254°</text><text x="778" y="430" text-anchor="end" fill="#b293ff">138°</text>
+</g></svg>
+<div class="legend"><span>Air estimate</span>242°<i></i>254°</div></div>
+<section><canvas id="history" tabindex="0" aria-label="Grill history. Pinch or scroll to zoom, drag to pan, double tap to reset."></canvas></section>
+<footer><button class="ambient" aria-pressed="true">Probe air</button><button class="reset">Full cook · 2h</button></footer>
+<div class="test"><a href="grill.html">‹ Prototypes</a><span>Demo</span><button id="fail" aria-pressed="false">Fail next action</button></div>
+<button role="alert" hidden id="notice"></button>
+</main>
+<dialog id="confirm" aria-labelledby="question" aria-describedby="explanation">
+<h2 id="question"></h2><p id="explanation"></p>
+<div class="flex"><button id="cancel" autofocus>Cancel</button><button id="accept"></button></div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+const colors=inks?.slice(0,4)||['#36f5b5','#ff759c','#b293ff','#43d9ff'],temps=[242,254,138,247]
+let target=250,ambient=true,airOnly=false
+const canvas=document.querySelector('#history'),ctx=canvas.getContext('2d'),reset=document.querySelector('.reset')
+// The selected history occupies 92% of the canvas. Stop at the latest sample.
+const historyWidth=.92
+let start=redesigned?90:0,span=120-start
+const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
+function windowAt(duration,left){
+ span=clamp(duration,5,120)
+ start=clamp(left,0,120-span)
+ draw()
+}
+function zoom(factor,anchor){
+ const next=clamp(span*factor,5,120)
+ windowAt(next,start+(span-next)*Math.min(anchor/historyWidth,1))
+}
+function stamp(t){
+ const s=Math.round(t*60)
+ return [Math.floor(s/3600),String(Math.floor(s/60)%60).padStart(2,'0'),...(span<30?[String(s%60).padStart(2,'0')]:[])].join(':')
+}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+ }
+ ctx.setTransform(dpr,0,0,dpr,0,0)
+ ctx.clearRect(0,0,w,h)
+ const lo=Math.min(200,Math.floor(target/10)*10-10),hi=Math.max(270,Math.ceil(target/10)*10+10)
+ const y=v=>12+(hi-v)*(h-52)/(hi-lo)
+ const tick=[10,20,25,50,100].find(step=>(h-52)*step/(hi-lo)>=34)||100
+ function line(x,a,b,c,color){
+  ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,a);ctx.lineTo(b,c);ctx.stroke()
+ }
+ const width=w*historyWidth
+ const nowX=width*(120-start)/span
+ const endX=Math.min(w,nowX)
+ const divisions=span<30&&w<420?2:3
+ for(let i=1;i<=12;i++)line(width*i/12,0,width*i/12,h-31,i%3?(finish===1?'#141414':theme?'#202020':'#101a29'):(finish===1?'#242424':theme?'#303030':'#1b2a40'))
+ for(let t=lo;t<=hi;t+=5)line(0,y(t),w,y(t),t%tick?(finish===1?'#141414':theme?'#202020':'#101a29'):(finish===1?'#292929':theme?'#353535':'#203147'))
+ if(nowX<w){
+  const shade=ctx.createLinearGradient(nowX,0,w,0)
+  shade.addColorStop(0,'#44caff12');shade.addColorStop(1,'#44caff02')
+  ctx.fillStyle=shade;ctx.fillRect(nowX,0,w-nowX,h-31)
+  ctx.setLineDash([3,5])
+  line(nowX,0,nowX,h-31,'#7bcde692')
+  ctx.setLineDash([])
+ }
+ ctx.setLineDash([6,5])
+ if(!state.shutdown)line(0,y(target),endX,y(target),setInk)
+ ctx.setLineDash([])
+ colors.forEach((color,i)=>{
+  if(i===2||(!ambient&&i!==3)||(airOnly&&i===3))return
+  ctx.save()
+  ctx.shadowBlur=7*dpr;ctx.shadowColor=color+'80'
+  ctx.lineJoin='round'
+  ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.beginPath()
+  const points=[]
+  for(let pixel=0;pixel<=Math.ceil(endX);pixel++){
+   const x=Math.min(pixel,endX)
+   const t=Math.min(120,start+span*x/width)
+   const value=temps[i]+Math.min(0,Math.max(-25,(t-99)*3))+5*Math.sin((t-120)*(.51+i*.02-.06))+2*Math.sin((t-120)*.49)-14*Math.exp(-((t-90)**2)/7)
+   points.push([x,y(value)])
+   tracePoint(ctx,x,y(value),endX)
+  }
+  paintTrace(ctx,color,dpr,endX,h,points,i===3)
+  if(nowX<w){
+   const radius=i===3?4:clamp((h-51)*.009,1.6,3.7)
+   ctx.beginPath();ctx.arc(nowX,y(temps[i]),radius,0,2*Math.PI)
+   ctx.fillStyle=color;ctx.fill()
+   ctx.shadowBlur=0;ctx.strokeStyle='#02050c';ctx.lineWidth=1.2;ctx.stroke()
+  }
+  ctx.restore()
+ })
+ ctx.font='500 15px system-ui';ctx.textBaseline='middle';ctx.textAlign='left'
+ for(let t=Math.ceil((lo+2)/tick)*tick;t<hi;t+=tick){
+  ctx.fillStyle=(finish===1?'#040404dc':theme?'#101010dc':'#040811cf');ctx.fillRect(5,y(t)-21,43,20)
+  ctx.fillStyle=(theme?'#cecece':'#c2d3e2');ctx.fillText(t+'°',9,y(t)-10)
+ }
+ for(let i=0;i<=divisions;i++){
+  ctx.textAlign=i===0?'left':'center'
+  const label=stamp(start+span*i/divisions)
+  const x=Math.min(width*i/divisions,w-ctx.measureText(label).width/2-6)
+  if(i===divisions&&Math.abs(nowX-width)<1)ctx.fillStyle=(theme?'#eeeeee':'#65ddff')
+  ctx.fillText(label,i===0?9:x,h-16)
+ }
+ reset.textContent=span===120?(redesigned?'Full · 2h':'Full cook · 2h'):Number((span*endX/width).toFixed(1))+(redesigned?'m ↺':'m · Reset ↺')
+}
+const watcher=new ResizeObserver(draw);watcher.observe(canvas);
+reset.onclick=()=>windowAt(120,0)
+canvas.addEventListener('wheel',e=>{
+
+ e.preventDefault()
+ zoom(Math.exp(e.deltaY*(e.deltaMode?0.07:e.ctrlKey?0.012:0.0025)),e.offsetX/canvas.clientWidth)
+},{passive:false})
+const pointers=new Map()
+let lastTap=null,tap=null
+function gesture(){
+ const [a,b]=pointers.values()
+ return {x:b?(a.x+b.x)/2:a.x,d:b?Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)):1}
+}
+canvas.onpointerdown=e=>{
+
+ canvas.setPointerCapture(e.pointerId)
+ pointers.set(e.pointerId,e)
+ tap=pointers.size===1?e:null
+ if(!tap)lastTap=null
+}
+canvas.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return
+ if(tap&&Math.hypot(e.x-tap.x,e.y-tap.y)>6)tap=null
+ const old=gesture(),box=canvas.getBoundingClientRect()
+ pointers.set(e.pointerId,e)
+ const cur=gesture(),next=clamp(span*old.d/cur.d,5,120)
+ windowAt(next,start+((old.x-box.left)*span-(cur.x-box.left)*next)/(box.width*historyWidth))
+}
+canvas.onpointerup=e=>{
+ pointers.delete(e.pointerId)
+ if(tap&&e.timeStamp-tap.timeStamp<300){
+  if(lastTap&&e.timeStamp-lastTap.timeStamp<350&&Math.hypot(e.x-lastTap.x,e.y-lastTap.y)<30){
+   reset.click();lastTap=null
+  }else lastTap=e
+ }
+ tap=null
+}
+canvas.onpointercancel=e=>{pointers.delete(e.pointerId);tap=null}
+canvas.onkeydown=e=>{
+ if(['+','='].includes(e.key))zoom(.75,.5)
+ else if(e.key==='-')zoom(1.33333334,.5)
+ else if(e.key==='Home')reset.click()
+ else if(['ArrowLeft','ArrowRight'].includes(e.key))windowAt(span,start+(e.key==='ArrowLeft'?-1:1)*span/10)
+ else return
+ e.preventDefault()
+}
+// A local simulated device acknowledges actions in order. Reapply queued edits
+// to the last confirmed report so a rejected edit cannot erase another action.
+const initial=()=>({temp:250,warm:false,smoke:false,shutdown:false,alarm:160,end:0})
+let confirmed=initial(),state=confirmed,queue=[],fail=false,noticeTimeout
+function reduce(s,a){
+ const {key,value}=a
+ if(s.shutdown)return s
+ switch(key){
+ case 'temp':return {...s,temp:value,smoke:s.smoke&&value<=225,warm:false}
+ case 'smoke':return s.warm||s.temp>225?s:{...s,smoke:value}
+ case 'warm':return {...s,warm:value,smoke:false}
+ case 'shutdown':return {...s,shutdown:true,warm:false,smoke:false,end:0}
+ case 'timer':return {...s,end:value}
+ case 'alarm':return {...s,alarm:value}
+ }
+}
+function showError(message){
+ const n=$('#notice')
+ n.textContent=message;n.hidden=false
+ clearTimeout(noticeTimeout);noticeTimeout=setTimeout(()=>n.hidden=true,5500)
+}
+$('#notice').onclick=()=>$('#notice').hidden=true
+function simulate(action){
+ const delay=action.fail==='timeout'?2800:850
+ action.timer=setTimeout(()=>{
+  action.done=true
+  while(queue[0]?.done){
+   const next=queue.shift()
+   if(next.fail)showError(next.label+(next.fail==='timeout'?' timed out.':' failed.')+' Reverted the change.')
+   else confirmed=reduce(confirmed,next)
+  }
+  render()
+ },delay)
+}
+function dispatch(key,value,label){
+ const action={key,value,label,fail}
+ fail=false
+ queue.push(action)
+ render()
+ simulate(action)
+}
+function tick(){
+ const left=Math.max(0,Math.ceil((state.end-Date.now())/1000))
+ $('#timer b').textContent=left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):state.end?'Done':'Off'
+ $('#timerEdit [data-time="0"]').disabled=!state.end
+}
+setInterval(tick,1000)
+function showPellets(percent){
+ const valid=Number.isFinite(percent)
+ const amount=valid?clamp(percent,0,100):0
+ $('.fuel').style.setProperty('--fuel',amount+'%')
+ $('#percent').textContent=valid?Math.round(amount)+'%':'—'
+ const height=86*amount/100
+ $('#pelletFill').setAttribute('height',height)
+ $('#pelletFill').setAttribute('y',240-height)
+ $('#level').setAttribute('d',height?'M410 '+(240-height)+'H490':'')
+}
+showPellets(66)
+function render(){
+ state=queue.reduce(reduce,confirmed)
+ const {warm,shutdown,smoke,alarm}=state
+ target=warm?165:state.temp
+ goal.disabled=warm||shutdown
+ if(document.activeElement!==goal)goal.value=shutdown?'—':String(target)
+ $('#phase').textContent=shutdown?(confirmed.shutdown?'Cooling':'Stopping'):warm?'Holding':smoke?'Smoking':'Cooking'
+ $('#smoke').disabled=warm||shutdown||target>225
+ $('#smoke').setAttribute('aria-pressed',smoke)
+ $('#smoke span').textContent=warm||shutdown?'Off':target>225?'165–225°F':smoke?'On':'Off'
+ $('#warm').disabled=shutdown
+ $('#warm').setAttribute('aria-pressed',warm)
+ $('#warm span').textContent=warm?'On · 165°':'Off · 165°'
+ $('#stop').disabled=shutdown
+ $('#probe b').textContent=alarm+'°'
+ $('#alarm').textContent=alarm+'°F'
+ for(const b of all('[data-alarm]'))b.disabled=alarm+Number(b.dataset.alarm)>212||alarm+Number(b.dataset.alarm)<32
+ for(const id of ['probe','timer']){
+  if(shutdown)$('#'+id+'Edit').hidden=true
+  $('#'+id).disabled=shutdown
+  $('#'+id).setAttribute('aria-expanded',!$('#'+id+'Edit').hidden)
+ }
+ $('#fail').setAttribute('aria-pressed',!!fail)
+ $('#fail').textContent=confirmed.shutdown?'Restart demo':fail?'Failure armed':'Fail next action'
+ if(redesigned) $('.test').hidden=!confirmed.shutdown&&!new URLSearchParams(location.search).has('test')
+ $('#fail').disabled=shutdown&&!confirmed.shutdown
+ tick();draw()
+}
+$('#fail').onclick=()=>{
+ if(confirmed.shutdown){confirmed=initial();fail=false;render();return}
+ fail=!fail;render()
+}
+const goal=$('#goal')
+let original
+goal.onfocus=()=>{original=goal.value;goal.select()}
+goal.onkeydown=e=>{
+ if(e.key==='Escape')goal.value=original
+ if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();goal.blur()}
+}
+goal.onblur=()=>{
+ const raw=goal.value.trim(),value=Number(raw)
+ goal.value=state.shutdown?'—':String(target)
+ if(state.shutdown||state.warm||raw===original||value===target||!raw)return
+ if(!/^[0-9]{3}$/.test(raw)||value<165||value>500||value%5!==0){
+  showError('Use 165–500°F in 5° steps. Temperature unchanged.')
+  return
+ }
+ dispatch('temp',value,'Temperature change')
+}
+$('#smoke').onclick=()=>dispatch('smoke',!state.smoke,'Super Smoke')
+const dialog=$('#confirm')
+function askMode(stop){
+ const resume=state.warm
+ $('#question').textContent=stop?'Shut down the grill?':resume?'Resume cooking?':'Turn on Keep Warm?'
+ $('#explanation').textContent=stop?'This ends the cook and starts the shutdown cycle.':resume?'The grill will return to '+state.temp+'°F.':'The grill will hold at 165°F until you resume cooking.'+(state.smoke?' Super Smoke will turn off.':'')
+ const accept=$('#accept')
+ accept.textContent=stop?'Shut down':resume?'Resume':'Keep Warm'
+ accept.classList.toggle('danger',stop)
+ accept.onclick=()=>{
+  dialog.close()
+  if(stop)dispatch('shutdown',true,'Shutdown')
+  else if(resume===state.warm)dispatch('warm',!resume,'Keep Warm')
+ }
+ dialog.showModal()
+}
+$('#cancel').onclick=()=>dialog.close()
+$('#warm').onclick=()=>askMode(false)
+$('#stop').onclick=()=>askMode(true)
+for(const id of ['timer','probe'])$('#'+id).onclick=()=>{
+ const edit=$('#'+id+'Edit'),open=edit.hidden
+ all('.edit').forEach(e=>e.hidden=true)
+ edit.hidden=!open;render()
+}
+for(const b of all('[data-alarm]'))b.onclick=()=>dispatch('alarm',state.alarm+Number(b.dataset.alarm),'Probe alarm')
+for(const b of all('[data-time]'))b.onclick=()=>{
+ const m=Number(b.dataset.time)
+ dispatch('timer',m?Math.max(Date.now(),state.end)+60000*m:0,'Timer')
+}
+$('.ambient').onclick=()=>{ambient=!ambient;$('.ambient').setAttribute('aria-pressed',ambient);draw()}
+
+// Normalized top-down locations are user annotations. The fixed chamber
+// sensor is only a reference for the approximate air-temperature field.
+const field=$('#overlay'),paint=field.getContext('2d')
+const locations=[[.20,.34],[.47,.67],[.80,.73],[.84,.19]]
+try{
+ const saved=JSON.parse(localStorage.getItem('sweep.885.preview.positions'))
+ if(saved?.length===3&&saved.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1)))
+  saved.forEach((p,i)=>locations[i]=p)
+}catch{}
+function estimate(x,y){
+ let sum=0,weight=0
+ for(const i of [0,1,3]){
+  const p=locations[i],d=((x-p[0])*2)**2+(y-p[1])**2
+  if(d<1e-8)return temps[i]
+  const w=1/d
+  sum+=temps[i]*w;weight+=w
+ }
+ return sum/weight
+}
+const ramp=[[35,71,174],[31,186,187],[253,188,67],[243,64,71]]
+function heat(){
+ const w=field.width,h=field.height,img=paint.createImageData(w,h)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const z=clamp((estimate(x/(w-1),y/(h-1))-242)/4,0,3),idx=Math.min(2,Math.floor(z)),k=(y*w+x)*4
+  for(let c=0;c<3;c++)img.data[k+c]=ramp[idx][c]+(ramp[idx+1][c]-ramp[idx][c])*(z-idx)
+  img.data[k+3]=255
+ }
+ paint.putImageData(img,0,0)
+}
+function position(){
+ // The cutaway is a normalized projection of the same grate, not a vertical measurement.
+ const paths=$('#front .leaders')
+ if(paths)locations.slice(0,3).forEach(([x,y],i)=>{
+  const px=257+x*279,py=40+y*150
+  hits[i].setAttribute("cx",px);hits[i].setAttribute("cy",py)
+  const pin=paths.querySelectorAll('use')[[0,2,3][i]],path=paths.querySelectorAll('path')[[0,2,3][i]]
+  pin.setAttribute('x',px);pin.setAttribute('y',py)
+  path.setAttribute('d',['M24 111H242L','M24 330H162L','M776 330H610L'][i]+px+' '+py)
+ })
+}
+function move(i,x,y){
+ x=clamp(x,.08,.92);y=clamp(y,.14,.86)
+ if(locations.some(([u,v],j)=>i!==j&&Math.hypot((x-u)*279,(y-v)*150)<40))return
+ locations[i]=[x,y];position()
+ if(i!==2)heat()
+}
+function save(){
+ try{localStorage.setItem('sweep.885.preview.positions',JSON.stringify(locations.slice(0,3)))}catch{}
+}
+const hits=locations.slice(0,3).map((_,i)=>{
+ const hit=document.createElementNS('http://www.w3.org/2000/svg','circle')
+ hit.setAttribute('class','hit')
+ hit.setAttribute('r','36')
+ hit.setAttribute('tabindex','0')
+ hit.setAttribute('aria-label',['P1 air','P2 air','Wired food'][i]+' probe. Drag or use arrow keys to move.')
+ $('#front').append(hit)
+ return hit
+})
+function enableDrag(pin,i){
+ let drag
+ const surface=$('#front')
+ pin.onpointerdown=e=>{
+  if(e.button!==0)return
+  e.preventDefault()
+  const box=surface.getBoundingClientRect()
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:locations[i],w:box.width*279/800,h:box.height*150/478}
+  pin.classList.add('held')
+  if(pin.setPointerCapture&&pin.hasPointerCapture(e.pointerId)===false){
+   try{pin.setPointerCapture(e.pointerId)}catch{}
+  }
+ }
+ function follow(e){
+  if(!drag||e.pointerId!==drag.id)return
+  move(i,drag.start[0]+(e.clientX-drag.x)/drag.w,drag.start[1]+(e.clientY-drag.y)/drag.h)
+ }
+ function finish(e){
+  if(!drag||drag.id!==e.pointerId)return
+  if(e.type==='pointerup')follow(e)
+  drag=null;pin.classList.remove('held');save()
+ }
+ window.addEventListener('pointermove',follow)
+ window.addEventListener('pointerup',finish)
+ window.addEventListener('pointercancel',finish)
+ pin.onlostpointercapture=finish
+ pin.onkeydown=e=>{
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  if(!d)return
+  e.preventDefault();move(i,locations[i][0]+.025*d[0],locations[i][1]+.04*d[1]);save()
+ }
+}
+hits.forEach(enableDrag)
+heat();position();render()
+if(redesigned){
+ applyLineup('grill')
+ if(location.hash==='#wired'){
+  $('#probe').click()
+  $('#probeEdit').scrollIntoView({block:'nearest'})
+ }
+}
+</script></html>

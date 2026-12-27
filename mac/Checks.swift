@@ -52,6 +52,10 @@ import Foundation
         precondition(history.forecast(history.points.last!)==nil)
         history.record(Reading(internalTemp:120,ambient:nil,received:now.addingTimeInterval(430),target:120,cook:"new",active:true))
         precondition(history.points.count==1)
+        for i in 0...History.maximumSamples {
+            history.record(Reading(internalTemp:100,ambient:nil,received:now.addingTimeInterval(Double(i+431)),cook:"bounded",active:false))
+        }
+        precondition(history.points.count<=History.maximumSamples)
         print("Dashboard metrics, device ETA, fallback, gap suppression and cook reset passed")
         print("Two-probe test passed · 165.2 / 179.8 · ambient 225 / 246")
         _=try receive(report([p1,["probeColor":"probe2","cookingState":"charged"]])+Data([208,0]))

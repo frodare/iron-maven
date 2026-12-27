@@ -1,6 +1,6 @@
 import Foundation
 @main enum GrillChecks {
-    static func main() throws {
+    @MainActor static func main() async throws {
         let now=Date()
         var stream=GrillStream(thing:"test885")
         var history=[GrillSample]()
@@ -36,5 +36,40 @@ import Foundation
         precondition(Set(plot.map(\.name))==Set(["Grill","Setpoint","Probe 1","Probe 2"]))
         precondition(plot.filter{$0.name=="Setpoint"}.map(\.value)==[225,250,250])
         print("PASS · WiFIRE subscription, fragmented messages, QoS acknowledgments, grill selection, pellets, units, offline and four chart traces")
+        try await checkOfflineServices()
+    }
+
+    @MainActor static func checkOfflineServices() async throws {
+        let interval=Duration.milliseconds(20)
+        let monitor=Monitor(service:StubP2Service(interval:interval))
+        let grill=WiFire(service:StubGrillService(interval:interval))
+        monitor.login(email:"",password:"",region:"US")
+        grill.login("","")
+        precondition(monitor.signedIn && monitor.unit=="F")
+        precondition(grill.devices.count==2 && grill.latest==nil)
+        grill.connect(grill.devices[0])
+        try await waitFor { monitor.histories[1]?.points.count ?? 0 >= 2 && grill.latest?.setpoint==225 }
+        precondition(monitor.readings.count==2 && monitor.baseBattery==82)
+
+        let previous=monitor.histories[1]?.points.count ?? 0
+        monitor.reconnect()
+        grill.connect(grill.devices[1])
+        precondition(monitor.readings.isEmpty && grill.points.isEmpty)
+        try await waitFor { monitor.histories[1]?.points.count ?? 0 > previous && grill.latest?.setpoint==250 }
+
+        monitor.signOut()
+        grill.close()
+        try await Task.sleep(for:interval*3)
+        precondition(!monitor.signedIn && monitor.readings.isEmpty && monitor.histories.isEmpty)
+        precondition(grill.devices.isEmpty && grill.latest==nil && grill.points.isEmpty)
+        print("PASS · offline probe and grill updates, reconnect, grill switching and sign-out")
+    }
+
+    @MainActor static func waitFor(_ condition:()->Bool) async throws {
+        for _ in 0..<100 {
+            if condition() {return}
+            try await Task.sleep(for:.milliseconds(20))
+        }
+        throw Problem("Timed out waiting for a local stub report")
     }
 }

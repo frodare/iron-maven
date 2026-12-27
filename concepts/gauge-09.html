@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Maven · 09 / Gauge rows</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--dim:#aabbd2;--edge:#1a2738;--ice:#43d9ff;--gold:#ffc05c}
+body{margin:0;background:#010206;color:#eff7ff;font:16px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+button{font:inherit;background:none;color:inherit;padding:0;border:0;cursor:pointer}
+button:hover{background:#203345}
+main{max-width:760px;margin:auto;height:max(490px,100dvh);display:flex;flex-direction:column;background:linear-gradient(#080e19,#03060d 55%,#050912)}
+.heat,.row,.fuel,.goal,.detail,footer{display:flex;align-items:center;gap:9px}
+.heat,.row{width:100%;padding:0 14px;border-bottom:1px solid var(--edge);height:49px}
+.heat{color:var(--ice);background:linear-gradient(110deg,#092338,#061220 65%,#091420)}
+.fire{width:22px;display:flex}
+strong{font:650 26px/1 ui-monospace,Menlo,monospace;letter-spacing:-1.5px}
+.goal,.fuel{font-size:16px;gap:6px;color:#d0deeb;font-variant-numeric:tabular-nums}
+.goal svg{width:16px;color:var(--gold)}
+.fuel{margin-left:auto;font-size:15px}
+.fuel i{height:8px;width:clamp(42px,15vw,90px);background:linear-gradient(to right,var(--gold) 66%,#374553 66%);mask:repeating-linear-gradient(90deg,black 0 8%,transparent 8% 10%)}
+.name{font-weight:620;color:var(--tone)}
+.power{margin-right:auto;display:flex;color:var(--dim);font-size:15px}
+.power svg{width:24px}
+.row>svg{width:64px;color:var(--tone)}
+#deck{box-shadow:0 5px 20px #0005;z-index:1}
+.heat{border-bottom-color:#17425a}
+.heat strong,.name{text-shadow:0 0 13px color-mix(in srgb,currentColor 35%,transparent)}
+.row{background:linear-gradient(95deg,color-mix(in srgb,var(--tone) 6%,transparent),transparent 55%)}
+.row:hover,.heat:hover{background-color:#142033}
+.row>svg,.fire,.goal svg{filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 32%,transparent))}
+.fuel{filter:drop-shadow(0 0 5px #ffb03d30)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-2px}
+canvas:active{cursor:grabbing}
+section{flex:1;min-height:0}
+footer{justify-content:space-between;padding:0 13px;font-size:15px;color:var(--dim);border-top:1px solid var(--edge);min-height:44px}
+footer button{color:var(--ice);min-height:44px}
+dialog{border:1px solid var(--edge);border-radius:14px;background:#080f1d;width:min(360px,95%);padding:22px;color:inherit}
+dialog::backdrop{background:#020914c9}
+.detail{padding:11px 0;border-bottom:1px solid var(--edge);justify-content:space-between}
+dialog button{margin-top:15px;background:#234464;border-radius:8px;padding:12px;width:100%}
+@media(max-width:370px){.heat,.row{padding:0 8px;gap:6px}.row>svg{width:53px}strong{font-size:23px}.goal,.fuel{font-size:15px;gap:4px}footer{padding:0 8px}}
+</style>
+<script src="themes.js"></script><script src="lineup.js"></script>
+<script>
+const redesigned=new URLSearchParams(location.search).get('design')==='2'
+if(redesigned)document.write('<link rel="stylesheet" href="lineup.css">')
+</script>
+<main><div id="deck"></div>
+<section><canvas tabindex="0" aria-label="Temperature history. Pinch, scroll or use plus and minus to zoom. Drag or use arrows to pan. Double tap or press Home to reset."></canvas></section>
+<footer><span>Sample · °F</span><button id="reset">Full cook · 2h</button></footer></main>
+<dialog aria-label="Reading details"></dialog>
+<script>
+let overviewMode=0
+const names=['Chicken','Turkey','Roast','Grill'],ids=['P1','P2','Wired','Chamber'],colors=inks?.slice(0,4)||['#36f5b5','#ff759c','#b293ff','#43d9ff'],temps=[152,144,138,247],goals=[165,165,160,250]
+const svg=(body,view='0 0 24 24')=>`<svg viewBox="${view}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
+const goal=i=>'<span class="goal" title="Target">'+svg('<circle cx="12" cy="12" r="8"/><path d="M1 12h7m8 0h7M12 1v7m0 8v7"/>')+goals[i]+'°</span>'
+const heat='<button class="heat" data-i="3" aria-label="Grill 247°, set to 250°, pellets 66%"><span class="fire">'+svg('<path d="M12 23C2 23 1 14 7 9q0 4 3 4Q8 8 14 1c0 7 8 8 7 15q-1 7-9 7Z"/><path d="M12 23q-6-2 1-9 5 7-1 9Z"/>')+'</span><strong>247°</strong>'+goal(3)+'<span class="fuel">Pellets <i></i>66%</span></button>'
+function power(i){
+ const level=[88,74][i]
+ return '<span class="power">'+(level?svg(`<rect x="1" y="1" width="20" height="12" rx="2"/><path d="M23 5v4"/><rect x="3" y="3" width="${level*.16}" height="8" fill="currentColor" stroke="none"/>`,'0 0 24 14'):'Wired')+'</span>'
+}
+const scale=200
+function dial(i){
+ if(redesigned){
+  const x=t=>3+94*t/scale
+  const ticks=Array.from({length:9},(_,j)=>`<path d="M${x(j*25)} 15v${j%2?3:6}" stroke="#92a5b8"/>`).join('')
+  return svg(`<path d="M3 10H97" stroke="#304257" stroke-width="5"/><path d="M3 10H${x(temps[i])}" stroke-width="5"/>${ticks}<path d="M${x(goals[i])} 3v12" stroke="#ffc05c" stroke-width="3"/>`,'0 0 100 24')
+ }
+ const point=(temp,r)=>{
+  const a=Math.PI*temp/scale
+  return [36-r*Math.cos(a),36-r*Math.sin(a)].join(' ')
+ }
+ let parts='<path d="M4 36A32 32 0 0 1 68 36" stroke="#29374b" stroke-width="5"/>'
+ parts+=`<path d="M4 36A32 32 0 0 1 ${point(temps[i],32)}" stroke-width="5" />`
+ for(let t=0;t<=scale;t+=25)
+  parts+=`<path d="M${point(t,28)}L${point(t,t%50?25:21)}" stroke="#bdcedb"/>`
+ parts+=`<path d="M${point(goals[i],28)}L${point(goals[i],36)}" stroke="#ffc05c" stroke-width="3"/>
+ <path d="M36 36L${point(temps[i],26)}" stroke="#fff" stroke-width="2.6"/><circle cx="36" cy="36" r="3" fill="white" stroke="none"/>`
+ return svg(parts,'0 0 72 40')
+}
+document.querySelector('#deck').innerHTML=heat+temps.slice(0,3).map((t,i)=>
+ `<button class="row" style="--tone:${colors[i]}" data-i="${i}" title="0–200°F · 25°F ticks" aria-label="${names[i]} ${t}°, target ${goals[i]}°, ${['battery 88%','battery 74%','wired'][i]}">${dial(i)}<span class="name">${names[i]}</span>${power(i)}<strong>${t}°</strong>${goal(i)}</button>`).join('')
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),reset=document.querySelector('#reset')
+// The selected history occupies 92% of the canvas. Stop at the latest sample.
+const historyWidth=.92
+let start=redesigned?90:0,span=120-start
+const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
+function windowAt(duration,left){
+ span=clamp(duration,5,120)
+ start=clamp(left,0,120-span)
+ draw()
+}
+function zoom(factor,anchor){
+ const next=clamp(span*factor,5,120)
+ windowAt(next,start+(span-next)*Math.min(anchor/historyWidth,1))
+}
+function stamp(t){
+ const s=Math.round(t*60)
+ return [Math.floor(s/3600),String(Math.floor(s/60)%60).padStart(2,'0'),...(span<30?[String(s%60).padStart(2,'0')]:[])].join(':')
+}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+ }
+ ctx.setTransform(dpr,0,0,dpr,0,0)
+ ctx.clearRect(0,0,w,h)
+ const low=overviewMode===2?190:redesigned?Math.floor((138-90*(1-start/120)**1.16-9)/10)*10:25
+ const high=overviewMode===1?170:275
+ const step=redesigned?(high-low>145?25:high-low>55?10:5):50
+ const y=v=>10+(high-v)*(h-51)/(high-low)
+ function line(x,a,b,c,color,weight=1){
+  ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.beginPath();ctx.moveTo(x,a);ctx.lineTo(b,c);ctx.stroke()
+ }
+ const width=w*historyWidth
+ const nowX=width*(120-start)/span
+ const endX=Math.min(w,nowX)
+ const divisions=span<30&&w<420?2:3
+ for(let i=1;i<=12;i++)line(width*i/12,0,width*i/12,h-31,i%3?(finish===1?'#141414':theme?'#202020':'#101a29'):(finish===1?'#242424':theme?'#303030':'#1b2a40'))
+ for(let t=Math.ceil(low/(step/2))*step/2;t<=high;t+=step/2)line(0,y(t),w,y(t),t%step?(finish===1?'#141414':theme?'#202020':'#101a29'):(finish===1?'#292929':theme?'#353535':'#203147'))
+ if(nowX<w){
+  const shade=ctx.createLinearGradient(nowX,0,w,0)
+  shade.addColorStop(0,'#44caff12');shade.addColorStop(1,'#44caff02')
+  ctx.fillStyle=shade;ctx.fillRect(nowX,0,w-nowX,h-31)
+  ctx.setLineDash([3,5])
+  line(nowX,0,nowX,h-31,'#7bcde692')
+  ctx.setLineDash([])
+ }
+ const visible=i=>overviewMode===0||(overviewMode===2?i===3:i!==3)
+ if(redesigned){
+  ctx.save()
+  goals.forEach((value,i)=>{
+   if(!visible(i))return
+   const group=goals.map((v,j)=>v===value&&visible(j)?j:-1).filter(j=>j>=0)
+   ctx.setLineDash([7,10*group.length-7])
+   ctx.lineDashOffset=-10*group.indexOf(i)
+   line(0,y(value),endX,y(value),i===3?setInk:colors[i],1.6)
+  })
+  ctx.restore()
+ }
+ colors.forEach((color,i)=>{
+  if(!visible(i))return
+  ctx.save()
+  ctx.shadowBlur=7*dpr;ctx.shadowColor=color+'80'
+  ctx.lineJoin='round'
+  ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.beginPath()
+  const points=[]
+  for(let pixel=0;pixel<=Math.ceil(endX);pixel++){
+   const x=Math.min(pixel,endX)
+   const t=Math.min(120,start+span*x/width)
+   const value=i===3?247+Math.min(0,Math.max(-25,(t-99)*3))+5*Math.sin((t-120)*.51)+2*Math.sin((t-120)*.49)-14*Math.exp(-((t-90)**2)/7):temps[i]-90*(1-t/120)**[1.52,1.28,1.16][i]
+   points.push([x,y(value)])
+   tracePoint(ctx,x,y(value),endX)
+  }
+  paintTrace(ctx,color,dpr,endX,h,points,i===3)
+  if(nowX<w){
+   const radius=i===3?4:clamp((h-51)*.009,1.6,3.7)
+   ctx.beginPath();ctx.arc(nowX,y(temps[i]),radius,0,2*Math.PI)
+   ctx.fillStyle=color;ctx.fill()
+   ctx.shadowBlur=0;ctx.strokeStyle='#02050c';ctx.lineWidth=1.2;ctx.stroke()
+  }
+  ctx.restore()
+ })
+ ctx.font='500 15px system-ui';ctx.textBaseline='middle';ctx.textAlign='left'
+ for(let t=Math.ceil(low/step)*step;t<=high-3;t+=step){
+  ctx.fillStyle=(finish===1?'#040404dc':theme?'#101010dc':'#040811cf');ctx.fillRect(5,y(t)-21,43,20)
+  ctx.fillStyle=(theme?'#cecece':'#c2d3e2');ctx.fillText(t+'°',9,y(t)-10)
+ }
+ for(let i=0;i<=divisions;i++){
+  ctx.textAlign=i===0?'left':'center'
+  const label=stamp(start+span*i/divisions)
+  const x=Math.min(width*i/divisions,w-ctx.measureText(label).width/2-6)
+  if(i===divisions&&Math.abs(nowX-width)<1)ctx.fillStyle=(theme?'#eeeeee':'#65ddff')
+  ctx.fillText(label,i===0?9:x,h-16)
+ }
+ reset.textContent=span===120?(redesigned?'Full · 2h':'Full cook · 2h'):Number((span*endX/width).toFixed(1))+(redesigned?'m ↺':'m · Reset ↺')
+}
+new ResizeObserver(draw).observe(canvas)
+reset.onclick=()=>windowAt(120,0)
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault()
+ zoom(Math.exp(e.deltaY*(e.deltaMode?0.07:e.ctrlKey?0.012:0.0025)),e.offsetX/canvas.clientWidth)
+},{passive:false})
+const pointers=new Map()
+let lastTap=null,tap=null
+function gesture(){
+ const [a,b]=pointers.values()
+ return {x:b?(a.x+b.x)/2:a.x,d:b?Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)):1}
+}
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId)
+ pointers.set(e.pointerId,e)
+ tap=pointers.size===1?e:null
+ if(!tap)lastTap=null
+}
+canvas.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return
+ if(tap&&Math.hypot(e.x-tap.x,e.y-tap.y)>6)tap=null
+ const old=gesture(),box=canvas.getBoundingClientRect()
+ pointers.set(e.pointerId,e)
+ const cur=gesture(),next=clamp(span*old.d/cur.d,5,120)
+ windowAt(next,start+((old.x-box.left)*span-(cur.x-box.left)*next)/(box.width*historyWidth))
+}
+canvas.onpointerup=e=>{
+ pointers.delete(e.pointerId)
+ if(tap&&e.timeStamp-tap.timeStamp<300){
+  if(lastTap&&e.timeStamp-lastTap.timeStamp<350&&Math.hypot(e.x-lastTap.x,e.y-lastTap.y)<30){
+   reset.click();lastTap=null
+  }else lastTap=e
+ }
+ tap=null
+}
+canvas.onpointercancel=e=>{pointers.delete(e.pointerId);tap=null}
+canvas.onkeydown=e=>{
+ if(['+','='].includes(e.key))zoom(.75,.5)
+ else if(e.key==='-')zoom(1.33333334,.5)
+ else if(e.key==='Home')reset.click()
+ else if(['ArrowLeft','ArrowRight'].includes(e.key))windowAt(span,start+(e.key==='ArrowLeft'?-1:1)*span/10)
+ else return
+ e.preventDefault()
+}
+const modal=document.querySelector('dialog')
+document.onclick=e=>{
+ const btn=e.target.closest('[data-i]')
+ if(!btn)return
+ const i=Number(btn.dataset.i)
+ if(i===3){location.href="ironwood.html"+location.search;return}
+ if(i<2){location.href='probe.html'+location.search+'#p'+(i+1);return}
+ if(redesigned){location.href='ironwood.html'+location.search+'#wired';return}
+ const data={'Food temperature':temps[i],Target:goals[i]}
+ modal.innerHTML='<b style="font-size:21px;color:'+colors[i]+'">'+names[i]+' · '+ids[i]+'</b>'+Object.entries(data).map(([k,v])=>'<div class="detail">'+k+'<b>'+v+'°F</b></div>').join('')+'<button>Done</button>'
+ modal.querySelector('button').onclick=()=>modal.close()
+ modal.showModal()
+}
+if(redesigned)applyLineup('home')
+</script></html>

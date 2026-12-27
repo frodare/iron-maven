@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Maven / Instrument studies</title>
+<style>
+*{box-sizing:border-box}
+:root{--dim:#adc1d2;--edge:#2a3b4c;--ice:#64d6ff;--gold:#ffbd63;--mono:ui-monospace,Menlo,monospace;color-scheme:dark}
+body{margin:0;background:#080d13;color:#eff7ff;font:15px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+button,a{font:inherit;background:none;color:inherit;padding:0;border:0;text-decoration:none;cursor:pointer}
+button:hover,a:hover{background:#213242}
+header,main{width:min(1250px,96%);margin:auto}
+header,nav,.caption,.heat,.fuel,.goal,.power,.times,footer,.detail,.readout,.row,.meter{display:flex;align-items:center;justify-content:space-between;gap:5px}
+header{padding:17px 0;flex-wrap:wrap}
+h1{margin:0;font-size:23px;letter-spacing:-.5px}
+p{color:var(--dim);margin:5px 0 0}
+nav a{border-radius:6px;padding:11px 14px;background:#162332}
+.active{color:#07131c;background:var(--ice)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));gap:22px 18px;padding-bottom:24px}
+article{container-type:inline-size;width:100%;max-width:460px;margin:auto}
+.caption{font-size:18px;font-weight:600;margin-bottom:9px;padding:0 3px}
+.caption b{font:600 16px var(--mono);margin-right:10px;color:var(--ice)}
+.caption span{font-size:15px;color:var(--dim);font-weight:400}
+.screen,dialog{background:linear-gradient(#13212e,#0b131d 65%);border:1px solid #324354;border-radius:13px;padding:0 12px 10px}
+.screen{height:424px;display:flex;flex-direction:column}
+.heat{width:100%;min-height:47px;justify-content:flex-start;gap:8px;color:var(--ice);border-bottom:1px solid var(--edge)}
+.fire{width:21px;height:25px}
+strong{font:650 27px/1 var(--mono);letter-spacing:-1.7px}
+.goal,.power,.fuel{font-size:15px;color:#d0deeb;font-variant-numeric:tabular-nums;justify-content:center;white-space:nowrap}
+.goal svg{width:15px;height:15px;color:var(--gold)}
+.fuel{margin-left:auto;gap:7px}
+.fuel i{display:block;height:8px;width:clamp(40px,15cqw,80px);background:linear-gradient(to right,var(--gold) 66%,#374553 66%);mask:repeating-linear-gradient(90deg,black 0 8%,transparent 8% 10%)}
+.probes{display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0}
+.probes button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.probes button+button{border-left:1px solid var(--edge)}
+.name{font-weight:620;color:var(--tone);font-size:16px}
+.power{color:var(--dim)}
+.power svg{width:21px;height:14px}
+.face{display:grid;position:relative;width:min(100%,110px);height:76px;justify-items:center;align-content:end;gap:1px}
+.face>svg{position:absolute;top:0;width:100%;height:59px;color:var(--tone)}
+.face strong,.face .goal{position:relative}
+.v8 .face,.v12 .face{height:85px;align-content:center;padding-top:8px}
+.v8 .face>svg,.v12 .face>svg{height:100%}
+.v8 .face strong,.v12 .face strong{font-size:24px}
+.v8 .probes{padding:4px 0}
+.v8 .name{order:1}.v8 .power{order:2}
+.v9 .probes{display:block;padding:0}
+.v9 .probes .row{flex-direction:row;border:0;gap:9px;width:100%;height:44px}
+.row+.row{box-shadow:inset 0 1px var(--edge)}
+.row>svg{width:42px;color:var(--tone)}.row strong{font-size:24px}
+.row .power{margin-right:auto}
+.v10 .face{height:69px}
+.v10 .face>svg{height:53px}
+.v10 .face strong{font-size:25px}
+.v10 .power{order:-1}
+.v10 .name{text-transform:uppercase;font:600 15px var(--mono);letter-spacing:1px}
+.v10 .probes{background:#070e17;border:1px solid var(--edge);border-radius:6px;padding:6px 0}
+.v10 .heat{border:0}
+.v11 .deck{display:grid;grid-template-columns:24% 1fr}
+.v11 .heat{flex-direction:column;justify-content:center;border:0;border-right:1px solid #315064;background:#123348;border-radius:8px;gap:3px;margin:7px 0}
+.v11 .fuel{margin:3px 0 0;flex-wrap:wrap;gap:2px;font-size:15px}
+.v11 .fuel i{order:3;width:80%}
+.v11 .heat strong{font-size:24px}
+.v11 .probes{padding:10px 0;align-items:center}
+.v11 .face{height:69px}
+.v11 .face>svg{height:48px}
+.v11 .face strong{font-size:22px}
+.v12 .deck{display:flex;flex-direction:column-reverse}
+.v12 .probes{padding:6px 0}
+.v12 .heat{border-top:1px solid #27526d;background:#0e293c;padding:0 6px;min-height:44px}
+.v12 .face strong,.v10 strong{color:var(--tone,var(--ice))}
+.times{border-top:1px solid var(--edge);gap:3px;padding:4px 0}
+.times button{min-height:40px;flex:1;color:var(--dim);border-radius:5px;white-space:nowrap;font-weight:550}
+.times button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #397997;color:var(--ice);background:#153449}
+.times button:last-child{flex:1.25}
+.chart{flex:1;display:flex;flex-direction:column}
+.plot{position:relative;flex:1;margin:6px 6px 9px 42px;background:linear-gradient(90deg,#233242 1px,transparent 1px) 0 0/12.5% 100%,linear-gradient(#1c2b39 1px,transparent 1px) 0 0/100% 10%;border-right:1px solid #2a3b4c}
+.plot svg{position:absolute;width:100%;height:100%;overflow:visible}
+.axis{position:absolute;left:-42px;transform:translateY(-50%);font-variant-numeric:tabular-nums}
+footer,.axis{color:var(--dim)}
+footer{margin-left:40px;font-variant-numeric:tabular-nums}
+dialog{width:min(360px,95%);padding:22px;color:inherit}
+dialog::backdrop{background:#020914c9}
+.detail{padding:11px 0;border-bottom:1px solid var(--edge)}
+dialog button{margin-top:15px;background:#234464;border-radius:8px;padding:12px;width:100%}
+@container(max-width:365px){
+.screen{padding-inline:7px}.heat,.fuel,.goal{gap:3px}.heat strong{font-size:23px}
+.v9 .probes .row{gap:5px}.row>svg{width:32px}.row strong{font-size:21px}
+.face strong{font-size:23px}.v11 .face strong,.v11 .heat strong{font-size:20px}.v11 .name{font-size:15px}
+.v11 .fuel{flex-direction:column}.v11 .face>svg{height:41px}.v11 .face{height:65px}
+.v10 .face strong{font-size:22px}.v7 .face strong{font-size:22px}.v8 .face strong,.v12 .face strong{font-size:21px}
+}
+@media(max-width:510px){nav{width:100%}nav a{flex:1;padding:11px 4px;text-align:center}header{gap:12px}main.single .screen{height:max(430px,calc(100dvh - 220px))}}
+</style>
+<header><div><h1>Iron Maven / Compact instruments</h1><p>Sample cook · °F · Tap a gauge or change the time range.</p></div><nav></nav></header>
+<main></main><dialog aria-label="Reading details"></dialog>
+<script>
+const names=['Chicken','Turkey','Roast','Grill'],ids=['P1','P2','Wired','Chamber'],colors=['#55efbd','#ff91b6','#be9aff','#64d6ff'],temps=[152,144,138,247],goals=[165,165,160,250]
+const titles=['Tick marks','Open rings','Gauge rows','Segmented arcs','Vertical grill','Probe console']
+const svg=(body,view='0 0 24 24')=>`<svg viewBox="${view}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
+const goal=i=>'<span class="goal" title="Target">'+svg('<circle cx="12" cy="12" r="8"/><path d="M1 12h7m8 0h7M12 1v7m0 8v7"/>')+goals[i]+'°</span>'
+const heat='<button class="heat" data-i="3" aria-label="Grill 247°, set to 250°, pellets 66%"><span class="fire">'+svg('<path d="M12 23C2 23 1 14 7 9q0 4 3 4Q8 8 14 1c0 7 8 8 7 15q-1 7-9 7Z"/><path d="M12 23q-6-2 1-9 5 7-1 9Z"/>')+'</span><strong>247°</strong>'+goal(3)+'<span class="fuel">Pellets <i></i>66%</span></button>'
+function power(i){
+ const level=[88,74][i]
+ return '<span class="power">'+(level?svg(`<rect x="1" y="1" width="20" height="12" rx="2"/><path d="M23 5v4"/><rect x="3" y="3" width="${level*.16}" height="8" fill="currentColor" stroke="none"/>`,'0 0 24 14')+level+'%':'Wired')+'</span>'
+}
+function dial(i,v){
+ const ring=v===8||v===12,span=ring?270:180,point=(a,r)=>[55+r*Math.sin(a*Math.PI/180),55-r*Math.cos(a*Math.PI/180)].join(' ')
+ const fraction=temps[i]/goals[i]
+ let parts=''
+ const line=(a,b,r,w,c)=>`<path d="M${point(a,r)} A${r} ${r} 0 ${b-a>180?1:0} 1 ${point(b,r)}" stroke="${c}" stroke-width="${w}"/>`
+ const n=v===10?25:v===12?39:1
+ for(let j=0;j<n;j++){
+ const a=span*(j/n-.5),b=a+span/n*(n===1?1:.78)
+ const w=v===10?8:v===7?5:8
+ parts+=line(a,b,46,w,'#354659')
+ if(j/n<fraction)parts+=line(a,Math.min(b,span*(fraction-.5)),46,w,'currentColor')
+ }
+ if([7,9,11].includes(v))for(let j=0;j<=20;j++){
+ const angle=j*9-90
+ parts+=`<path d="M${point(angle,41)}L${point(angle,j%5?39:37)}" stroke="#a1b5c6" stroke-width="1.5"/>`
+ }
+ if(v===9)parts+=`<path d="M55 55L${point(span*(fraction-.5),38)}" stroke="white" stroke-width="5"/>`
+ return svg(parts,ring?'0 0 110 100':'0 0 110 60')
+}
+function readings(v){
+ return '<div class="deck">'+heat+'<div class="probes">'+[0,1,2].map(i=>{
+ const name='<span class="name">'+names[i]+'</span>',value='<strong>'+temps[i]+'°</strong>'
+ return `<button class="${v===9?"row":"probe"}" style="--tone:${colors[i]}" data-i="${i}" aria-label="${names[i]} ${temps[i]}°, target ${goals[i]}°, ${['battery 88%','battery 74%','wired'][i]}">`+(v===9?dial(i,v)+name+power(i)+value+goal(i):name+'<div class="face">'+dial(i,v)+value+goal(i)+'</div>'+power(i))+'</button>'
+ }).join('')+'</div></div>'
+}
+function graph(range=120){
+ let svg='',labels=''
+ const y=t=>(270-t)/230*100
+ for(const t of [250,150,50]){
+ labels+='<span class="axis" style="top:'+y(t)+'%">'+t+'°</span>'
+ svg+='<path d="M0 '+y(t)+'H320" stroke="#334455"/>'
+ }
+ colors.forEach((color,i)=>{
+ let d=''
+ for(let n=0;n<=160;n++){
+ const t=120-range+n*range/160,val=i===3?247+Math.min(0,Math.max(-25,(t-99)*3))+5*Math.sin((t-120)*.51)+2*Math.sin((t-120)*.49)-14*Math.exp(-((t-90)**2)/7):temps[i]-90*(1-t/120)**[1.52,1.28,1.16][i]
+ d+=(n?'L':'M')+n*2+' '+y(val).toFixed(2)
+ }
+ svg+='<circle cx="320" cy="'+y(temps[i])+'" r="3" fill="'+color+'"/><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>'
+ })
+ const ticks=[120-range,120-range/2].map(t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+(t%1?':30':''))
+ return '<div class="plot">'+labels+'<svg viewBox="0 0 320 100" preserveAspectRatio="none">'+svg+'</svg></div><footer><span>'+ticks[0]+'</span><span>'+ticks[1]+'</span><span>Now · 2:00</span></footer>'
+}
+const windows=[15,30,60,120],ranges=Array(13).fill(120)
+function controls(v){
+ return '<div class="times">'+windows.map((t,j)=>`<button data-range="${t}" aria-pressed="${t===ranges[v]}">${['15m','30m','1h','Full cook'][j]}</button>`).join('')+'</div><div class="chart">'+graph(ranges[v])+'</div>'
+}
+function render(){
+ const sel=Number(location.hash.slice(1))||0
+ document.querySelector('nav').innerHTML=[0,7,8,9,10,11,12].map(v=>`<a href="#${v}" class="${sel===v?'active':''}">${v?String(v).padStart(2,'0'):'All'}</a>`).join('')
+ const main=document.querySelector('main')
+ main.className=sel?'single':''
+ main.innerHTML=titles.map((title,i)=>{
+ const v=i+7
+ return sel&&sel!==v?'':`<article class="v${v}" data-v="${v}"><a class="caption" href="#${sel?0:v}"><div><b>${String(v).padStart(2,'0')}</b>${title}</div><span>${sel?'Compare all':'Open ↗'}</span></a><div class="screen">${readings(v)+controls(v)}</div></article>`
+ }).join('')
+ window.scrollTo(0,0)
+}
+const modal=document.querySelector('dialog')
+document.onclick=e=>{
+ const range=e.target.closest('[data-range]')
+ if(range){
+ const panel=range.closest('article'),t=Number(range.dataset.range)
+ ranges[panel.dataset.v]=t
+ panel.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',b===range))
+ panel.querySelector('.chart').innerHTML=graph(t)
+ return
+ }
+ const btn=e.target.closest('[data-i]')
+ if(!btn)return
+ const i=Number(btn.dataset.i)
+ const data=i===3?{'Grill chamber':247,'Grill setpoint':250,'P1 ambient':242,'P2 ambient':254,'Pit average':247.7}:{'Food temperature':temps[i],Target:goals[i],...(i===2?{}:{Ambient:[242,254][i],...Object.fromEntries((i?[144,145,147,150,153]:[155,153,152,155,159]).map((v,j)=>['Sensor '+(j+1),v]))})}
+ modal.innerHTML='<b style="font-size:21px;color:'+colors[i]+'">'+names[i]+' · '+ids[i]+'</b>'+Object.entries(data).map(([k,v])=>'<div class="detail">'+k+'<b>'+v+'°F</b></div>').join('')+'<button>Done</button>'
+ modal.querySelector('button').onclick=()=>modal.close()
+ modal.showModal()
+}
+onhashchange=render
+render()
+</script>
+</html>

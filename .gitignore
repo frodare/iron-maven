@@ -4,6 +4,8 @@
 /food-and-heat-site/
 .build/
 .swiftpm/
+*.jks
+*.keystore
 *.p12
 *.key
 *.pem
@@ -11,4 +13,4 @@
 .env.*
 __pycache__/
 
-/Sweep-Omarchy.tar.gz
+/Iron-Maven-Omarchy.tar.gz

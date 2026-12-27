@@ -35,10 +35,9 @@ enum SweepAccount:String {
             guard status==errSecSuccess || status==errSecItemNotFound else {throw Problem("Keychain delete failed")}
             return
         }
-        let fields=[kSecValueData as String:try JSONEncoder().encode(login)]
-        var item=query
-        item[kSecAttrLabel as String]="Sweep · "+rawValue
-        item[kSecValueData as String]=fields[kSecValueData as String]
+        let fields:[String:Any]=[kSecValueData as String:try JSONEncoder().encode(login),
+                                 kSecAttrLabel as String:"Iron Maven · "+rawValue]
+        let item=query.merging(fields){_,new in new}
         var status=SecItemAdd(item as CFDictionary,nil)
         if status==errSecDuplicateItem {status=SecItemUpdate(query as CFDictionary,fields as CFDictionary)}
         guard status==errSecSuccess else {throw Problem("Keychain save failed")}
@@ -47,10 +46,12 @@ enum SweepAccount:String {
 
 @MainActor extension FormState {
     func saved(_ account:SweepAccount)->SweepLogin? {
+        guard !usesStubServices else{return nil}
         do {return try account.read()}
         catch {keychainError="Couldn't read the saved \(account.rawValue) login. Sign in manually.";return nil}
     }
     func save(_ login:SweepLogin?,for account:SweepAccount){
+        guard !usesStubServices else{return}
         do {try account.store(login)}
         catch {keychainError="Couldn't \(login == nil ? "remove" : "save") the \(account.rawValue) login in Keychain."}
     }

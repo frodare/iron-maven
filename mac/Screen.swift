@@ -1,6 +1,12 @@
 import SwiftUI
 
 final class FormState:ObservableObject {
+    let usesStubServices:Bool
+
+    init(usesStubServices:Bool=false) {
+        self.usesStubServices=usesStubServices
+    }
+
     @Published var email=""
     @Published var password=""
     @Published var region="US"
@@ -17,9 +23,15 @@ final class FormState:ObservableObject {
     @Published var keychainError=""
 }
 struct Screen:View {
-    @StateObject var grill=WiFire()
-    @StateObject var monitor=Monitor()
-    @StateObject var form=FormState()
+    @StateObject private var grill:WiFire
+    @StateObject private var monitor:Monitor
+    @StateObject private var form:FormState
+
+    init(useStubs:Bool=CommandLine.arguments.contains("--stub")) {
+        _grill=StateObject(wrappedValue:WiFire(service:useStubs ? StubGrillService() : nil))
+        _monitor=StateObject(wrappedValue:Monitor(service:useStubs ? StubP2Service() : nil))
+        _form=StateObject(wrappedValue:FormState(usesStubServices:useStubs))
+    }
     var body:some View {
         #if SWEEP
         Group {
@@ -28,7 +40,7 @@ struct Screen:View {
                 .frame(minWidth:740,minHeight:610).preferredColorScheme(.dark)
                 .sheet(isPresented:$form.showGrill){GrillLogin(grill:grill,form:form)}
         } else { dashboard }
-        }.alert("Sweep Keychain",isPresented:Binding(get:{!form.keychainError.isEmpty},set:{if !$0 {form.keychainError=""}})){
+        }.alert("Iron Maven Keychain",isPresented:Binding(get:{!form.keychainError.isEmpty},set:{if !$0 {form.keychainError=""}})){
             Button("OK"){form.keychainError=""}
         } message:{Text(form.keychainError)}
         #else
@@ -38,9 +50,15 @@ struct Screen:View {
     var dashboard:some View {
         VStack(alignment:.leading,spacing:14) {
             HStack {
+                #if SWEEP
+                Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:64,height:64).accessibilityHidden(true)
+                Text("Iron Maven").font(.system(size:34,weight:.heavy,design:.rounded))
+                    .foregroundStyle(LinearGradient(colors:[.cyan,.white,.orange],startPoint:.leading,endPoint:.trailing))
+                #else
                 Image(systemName:"thermometer.medium").foregroundStyle(.mint)
                 Text("P2 Dashboard").bold()
-                if form.demoTime != nil {Text("SIMULATED").font(.caption.bold()).foregroundStyle(.orange)}
+                #endif
+                if form.demoTime != nil || form.usesStubServices {Text("SIMULATED").font(.caption.bold()).foregroundStyle(.orange)}
                 if monitor.signedIn {
                     Text("Base  "+battery(monitor.baseBattery)).font(.body)
                     if let wifi=monitor.wifi {Text("Wi-Fi  \(wifi) dBm").font(.body).foregroundStyle(.secondary)}
@@ -62,7 +80,10 @@ struct Screen:View {
                         Text("Food & ambient").tag(2)
                     }.pickerStyle(.segmented).labelsHidden().frame(width:550)
                 }
-                TimelineView(.periodic(from:.now,by:1)){ tick in
+                // Live reports arrive much less often than once a second. Five second
+                // ticks keep elapsed/finish labels current without rebuilding charts
+                // and their trace arrays sixty times a minute.
+                TimelineView(.periodic(from:.now,by:5)){ tick in
                     let now=form.demoTime ?? tick.date
                     PitHeader(grill:grill,now:now,unit:monitor.unit,demo:form.demoTime != nil){form.showGrill=true}
                     HStack(spacing:18) {
@@ -85,6 +106,13 @@ struct Screen:View {
                 Text("Finish times are estimates. Trend uses recent heating and can change during a stall. Verify readings and alarms on the P2.")
                     .foregroundStyle(.secondary)
                 if monitor.unit=="?" {Text("Unit unknown. Numbers are in the device’s configured scale.").foregroundStyle(.orange)}
+            } else if form.usesStubServices {
+                Text("Local development session").font(.title2.bold())
+                Button("Start simulated P2") {
+                    form.mode=3
+                    monitor.login(email:"",password:"",region:"US")
+                }.keyboardShortcut(.defaultAction).disabled(monitor.busy)
+                Text(monitor.status).foregroundStyle(.secondary)
             } else {
                 Text("Connect to ThermoMaven").font(.title2.bold())
                 Text("This unofficial, read-only client connects directly over Wi-Fi. Signing in may interrupt your phone session. Use a shared account if you need both.")
@@ -115,7 +143,7 @@ struct Screen:View {
                     if monitor.busy {ProgressView().controlSize(.small)}
                     Text(monitor.status).foregroundStyle(.mint)
                 }
-                Button("Preview dashboard with simulated data"){
+                Button("Start demo cook"){
                     let now=Date()
                     form.demoTime=now
                     monitor.demo(now);grill.demo(now);form.mode=3
@@ -130,6 +158,7 @@ struct Screen:View {
          .background(Color(red:0.052,green:0.092,blue:0.09)).preferredColorScheme(.dark)
          .sheet(isPresented:$form.showGrill){GrillLogin(grill:grill,form:form)}
          .onAppear {
+             guard !form.usesStubServices else{return}
              #if SWEEP
              if !form.triedRestore {
                  form.triedRestore=true

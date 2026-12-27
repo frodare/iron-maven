@@ -1,4 +1,4 @@
-# Continue Sweep on Omarchy
+# Continue Iron Maven on Omarchy
 
 The owner wants to install and test this read-only thermometer dashboard on x86_64 Omarchy. This folder contains the Linux source, shared UI and installer from the Mac project at commit 7e6dcfd. The full repo remains on the Mac. No Mac credentials, session history or signing material were transferred.
 
@@ -6,7 +6,7 @@ The owner wants to install and test this read-only thermometer dashboard on x86_
 
 - On the Mac, both ThermoMaven WT02 probes reported fresh readings together after the second was removed from the dock. The Traeger Ironwood 885 account authenticated and selected the grill. The owner is leaving the grill off. Skip live Traeger troubleshooting until a future cook.
 - The Linux version has passed fixture parsing and a temporary install on the Mac. GTK, WebKitGTK, MQTT and the Linux keyring still need real Linux testing. Opening sweep/index.html in a browser shows demo data only.
-- Preserve the Sweep layout, graph expansion, Home, focused gauges, local targets and read-only direct cloud connections. No separate server.
+- Preserve the Iron Maven layout, graph expansion, Home, focused gauges, local targets and read-only direct cloud connections. No separate server.
 
 ## Install and test
 

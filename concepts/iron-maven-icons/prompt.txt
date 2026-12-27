@@ -1,0 +1,18 @@
+Use case: logo-brand
+Create one finished landscape design presentation board in a 4:3 aspect ratio. Show exactly twelve distinctive app icon ideas for Iron Maven, a live BBQ smoker and wireless temperature probe monitor. The entire image is a tidy 4-column by 3-row grid on a warm pale gray seamless background, generous outer margin. No header or footer. Each item has one equal-size rounded-square app tile with a simple large centered brand symbol and a single small crisp black sans serif caption beneath it OUTSIDE the tile on the gray page. Align perfectly. Do not print anything else. Premium, highly legible graphic design, expertly drawn flat vector marks with bold graphic silhouettes, assertive optical weight, disciplined color, artful negative space. No gradients or glows, no bevels, no fine details, no fake UI. Vary the tile colors exactly as specified. Each concept must be different.
+First row, left to right:
+"01  Pit Dial" — ink black tile. A bold cyan open gauge arc with gold target tick and a white tapered needle at 2 o'clock rising from a small orange flame at the hub.
+"02  Heat Trace" — ink black tile. One continuous bold rounded cyan temperature graph line forming a very clear capital M, with a gold dot on its right end.
+"03  Blue Ember" — bright cyan tile. A beautifully carved black flame symbol with a smaller gold flame cradled inside at base.
+"04  Iron Stamp" — ink black tile. Custom cream heavy slab-serif intertwined IM monogram reminiscent of a cattle brand with a tiny amber degree ring upper right.
+Second row, left to right:
+"05  Smoke Stack" — golden orange tile. Black minimal side silhouette of a barrel smoker on short legs with a chimney and a single bold curling smoke ribbon.
+"06  Twin Probes" — ink black tile. Two parallel diagonal pointed cooking thermometer probes, one mint and one pink, tips down left, stubby handles top right.
+"07  Fire Grate" — burnt red tile. Ivory circular grill grate emblem with a red flame cleverly cut into the diagonal grate bars as negative space.
+"08  Set Point" — deep petrol blue tile. Minimal gold bullseye with one white diagonal meat probe piercing its center from top right.
+Third row, left to right:
+"09  The Forge" — cream tile. Flat black iconic blacksmith anvil, one orange flame rising from its top.
+"10  Slow Burn" — ink black tile. A bold hourglass pictogram with golden sand above and a small vermilion flame forming the bottom chamber.
+"11  Night Watch" — dark blue tile. Bold geometric cyan owl face with two golden round eyes like little dials. Friendly, sharp.
+"12  Pit Boss" — tangerine tile. Playful graphic mascot, black and ivory smiling pig head in sunglasses with a pig snout.
+Legible captions must have the exact two-digit numbers and names specified. All marks are recognizable at 32 px, fill about 70% of their tile. Keep consistent gutters, no outlines around tiles.

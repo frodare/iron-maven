@@ -1,0 +1,177 @@
+/* Shared surfaces for the optional second design. */
+body.rework{--edge:#25323a;--ice:#53dcff;--gold:#ffbf62;--dim:#abbec9;--muted:var(--dim);--mono:ui-monospace,Menlo,monospace;background:#030608;color:#f3f8fa;font:15px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.rework main{container-type:inline-size;max-width:520px;width:100%;min-height:100dvh;height:auto;background:linear-gradient(180deg,#101b22,#05090d 50%);overflow:hidden}
+.rework button,.rework a{font-family:inherit;touch-action:manipulation}
+.rework a{color:inherit;text-decoration:none}
+.titlebar,.mast,.headline,.actions{display:flex;align-items:center;justify-content:space-between}
+.titlebar{height:47px;padding:0 15px;border-bottom:1px solid var(--edge);font-size:18px;font-weight:650;letter-spacing:-.3px}
+.titlebar span{font-size:15px;color:var(--dim);font-weight:500;letter-spacing:0}
+.titlebar span:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);vertical-align:2px;margin-right:7px}
+.mast{padding:10px 15px 13px;min-height:91px;background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 10%,transparent),transparent 80%);border-bottom:1px solid var(--edge);gap:8px}
+.mast .headline{justify-content:flex-start;color:#cfdee5;gap:6px;font-weight:530;margin-bottom:4px}
+.mast strong{font:650 48px/.98 var(--mono);color:var(--accent);text-shadow:0 0 15px color-mix(in srgb,var(--accent) 23%,transparent);letter-spacing:-3px}
+.mast strong small{font-size:23px;letter-spacing:-1px}
+.mast .editor{display:flex;align-items:center;gap:6px;background:#ffc36b;color:#201707;font-size:15px;font-weight:680;padding:0 12px;min-height:50px;cursor:pointer;border-radius:8px}
+.mast .editor:focus-within{outline:2px solid white;outline-offset:2px}
+.mast .editor .group,.mast .editor .field{display:flex;align-items:center;font:650 25px var(--mono);border:none;background:none;color:inherit;padding:0;gap:0}
+.mast .editor input,.mast .editor #goal{font:inherit;width:49px;color:inherit;text-align:right;letter-spacing:-1px;padding:0}
+.mast .editor svg{margin-left:6px;width:17px}
+.mast .editor:has(:disabled){background:#394148;color:#ddd}
+.mast .batt{width:24px}
+.rework section{min-height:192px;flex:1;border-top:1px solid var(--edge)}
+.rework #deck{box-shadow:none}
+.rework .overview{width:100%;text-align:left;cursor:pointer}
+.rework .overview .fire{display:flex;width:17px;color:var(--ice)}
+.rework .overview .goal{color:#ffd18a;font-weight:600;font-size:18px;justify-content:end;margin-bottom:9px}
+.rework .overview .fuel{font-size:15px;gap:6px}
+.actions,.rework .key{padding:0 12px;height:46px;border-top:1px solid var(--edge)}
+.actions>span{color:var(--dim)}
+.rework .filters{display:flex;gap:2px}
+.rework .filters button{color:#acc0cd;padding:0 9px;min-height:36px;border-radius:6px;font-size:15px;box-shadow:none}
+.rework .filters button[aria-pressed=true]{background:#20303b;color:#fff}
+.rework .view{background:#050d18;border-top:none}
+.rework #front{max-height:214px}
+.rework .legend{padding:4px 14px 9px}
+.rework .extras{order:0}
+.rework .modes{padding:8px 10px;border-top:1px solid var(--edge)}
+.rework .modes button{height:52px;background:#142128;border-color:#2d404a}
+.rework .modes button[aria-pressed=true]{color:#75eecc;border-color:#53ad98}
+.rework .modes .stop{background:#271a1c;color:#ff9896;border-color:#5a353c}
+.rework .extras,.rework .edit{background:#0b141b}
+.rework .edit:not([hidden]){display:flex}
+.rework .test{border:0;padding:0}
+.rework .test button{color:#adbdc6}
+.rework .art{padding:10px 10px 9px;background:#081117;border:0}
+.rework .strip button:last-child{background:#102832;border-color:#235060}
+.rework .strip b{font-size:19px}
+.rework .scale{padding-inline:0}
+.rework .key .goal{font-size:15px}
+.rework .probe-info{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--edge)}
+.probe-info span{color:var(--dim);display:grid;gap:4px}
+.probe-info b{font:600 20px var(--mono);color:white}
+.probe-info span:last-child b{color:var(--ice)}
+@container(max-width:375px){
+ .mast{padding:9px}.mast strong{font-size:39px}.mast .editor{padding:0 7px;gap:3px}.mast .editor .field,.mast .editor .group{font-size:22px}
+ .mast .editor #goal,.mast .editor input{width:41px}
+ .rework .filters button{padding-inline:5px}.rework .key,.actions{padding-inline:7px}
+ .rework .strip b{font-size:16px}.rework .art{padding-inline:4px}
+ .rework .probe-info{padding-inline:8px;gap:6px}.rework .modes{padding-inline:5px;gap:4px}
+}
+.rework section{position:relative}
+.rework section canvas{position:absolute;inset:0}
+.rework .titlebar .fuel:before,.rework .titlebar #percent:before,.titlebar .graph-note:before{display:none}
+.rework .titlebar b{font-weight:620}
+.rework .probe-info{padding:9px 13px}
+.rework .probe-info b{color:#fff}
+.rework .probe-info span:last-child b{color:var(--tone)}
+.rework #eta{font-size:16px}
+.rework .probe-info span{flex:1;text-align:center}
+.rework .probe-info span+span{border-left:1px solid var(--edge)}
+.rework .modes .stop{flex:1}
+@container(max-width:375px){
+ .titlebar{padding-inline:10px;font-size:16px}
+ .rework .titlebar .fuel{gap:4px}
+ .rework .titlebar .fuel i{width:32px}
+ .rework .mast .headline{font-size:15px;gap:3px}
+ .rework .mast .editor svg{margin-left:3px;width:14px}
+ .rework .mast .editor{padding-inline:6px}
+ .rework .mast .editor .group,.rework .mast .editor .field{font-size:21px}
+ .rework .overview .fuel{gap:4px}
+ .rework .goal:before{width:10px}
+}
+.rework .titlebar b{display:flex;align-items:center}
+.rework .titlebar a{display:grid;place-items:center;width:40px;height:45px;margin-left:-12px;font:32px/1 system-ui;color:var(--accent)}
+.rework .titlebar .fuel{margin-left:auto}
+.rework .actions{display:flex;align-items:center;justify-content:space-between;background:#080f16;min-height:46px}
+.rework .actions .goal,.rework .test[hidden]{display:none}
+.rework .actions>button{color:var(--ice);font:500 15px system-ui;min-height:42px;padding:0}
+.rework .row{height:45px}
+.rework .row .name{font-size:17px}
+.rework .row>svg{width:19%}
+.rework .row:hover,.rework .overview:hover{background-color:#142033}
+@container(max-width:375px){
+ .rework .row{padding-inline:8px;gap:6px}
+ .rework .row>svg{width:15%}
+ .rework .row strong{font-size:23px}
+ .rework .actions .filters button{padding-inline:5px}
+}
+
+/* Iron Maven theme previews */
+body[data-finish]{--edge:#343434;--dim:#bcbcbc;background:#101010;color:#f8f8f8}
+[data-finish] main{background:#171717}
+[data-finish] .titlebar{background:#1e1e1e}
+[data-finish] .titlebar b{gap:7px;letter-spacing:-.55px;font-weight:720}
+[data-finish] .titlebar svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ice) 28%,transparent))}
+[data-finish] .mast{background:radial-gradient(ellipse 65% 150% at 0 75%,color-mix(in srgb,var(--accent) 11%,transparent),transparent),#191919}
+[data-finish] .mast strong{text-shadow:0 0 16px color-mix(in srgb,var(--accent) 30%,transparent)}
+[data-finish] .mast .headline,[data-finish] .fuel,[data-finish] .goal{color:#d6d6d6}
+[data-finish] .overview .goal{color:var(--gold)}
+[data-finish] .mast .editor{background:var(--gold)}
+[data-finish] .row{background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 6%,transparent),transparent 60%)}
+[data-finish] .row:hover,[data-finish] .overview:hover{background-color:#282828}
+[data-finish] .row svg path[stroke="#304257"]{stroke:#454545}
+[data-finish] .row svg path[stroke="#ffc05c"]{stroke:var(--gold)}
+[data-finish] section{background:#101010}
+[data-finish] .actions,[data-finish] .extras,[data-finish] .edit,[data-finish] .art,[data-finish] .view{background:#161616}
+[data-finish] .modes button{background:#252525;border-color:#404040}
+[data-finish] .modes .stop{background:#311e1e;border-color:#613a3a}
+[data-finish] .filters button{color:#bfbfbf}
+[data-finish] .filters button[aria-pressed=true],[data-finish] .strip button:last-child{background:color-mix(in srgb,var(--ice) 13%,#151515);color:var(--ice);border-color:var(--ice)}
+[data-finish="2"] .row>svg path:nth-child(2){stroke-dasharray:4 1}
+[data-finish="2"] .name,[data-finish="2"] .headline,[data-finish="2"] .titlebar b{font-family:var(--mono);letter-spacing:-.6px}
+[data-finish="2"] .filters button[aria-pressed=true],[data-finish="5"] .filters button[aria-pressed=true]{background:none;border-radius:0;box-shadow:inset 0 -3px var(--ice)}
+[data-finish="3"] .mast,[data-finish="3"] .row{background:#181818}
+[data-finish="3"] .row strong,[data-finish="5"] .row strong{color:var(--tone)}
+[data-finish="3"] .filters button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ice);background:transparent}
+[data-finish="4"] .row{background:linear-gradient(100deg,color-mix(in srgb,var(--tone) 13%,transparent),transparent)}
+[data-finish="4"] .row strong{text-shadow:0 0 14px var(--tone)}
+[data-finish="4"] .filters button,[data-finish="6"] .filters button{border-radius:22px}
+[data-finish="5"] .row>svg path:nth-child(2){stroke-width:4;stroke-linecap:round;stroke-dasharray:.1 7}
+[data-finish="5"] .row .name,[data-finish="6"] .row .name{color:#fafafa;text-shadow:none}
+[data-finish="6"] .row{box-shadow:inset 3px 0 var(--tone)}
+[data-finish="6"] .filters button[aria-pressed=true]{background:var(--ice);color:#101010;font-weight:650}
+@container(max-width:355px){[data-finish] .titlebar b{gap:3px;font-size:15px}[data-finish] .titlebar span{font-size:14px}}
+
+/* Afterglow */
+body[data-finish="1"]{--edge:#242424;background:#050505}
+[data-finish="1"] main{background:#090909}
+[data-finish="1"] .titlebar{background:#101010}
+[data-finish="1"] .mast{background-color:#0b0b0b}
+[data-finish="1"] :is(.view,.art,.actions,.extras,.edit){background:transparent}
+[data-finish="1"] section{background:#040404}
+[data-finish="1"] .modes button:not(.stop){background:#151515;border-color:#333}
+[data-finish="1"] :is(#front,.probe) [fill="#0a1a2b"]{fill:#101416}
+
+/* The chart takes only the space left by the controls and schematic. */
+body.rework main{height:100dvh;min-height:0}
+body.rework main>section{min-height:0;flex:1 1 0}
+body.rework main>:not(section){flex-shrink:0}
+.rework #front{max-height:min(214px,27dvh)}
+.rework .art .probe{max-height:12dvh}
+@media(max-height:680px){
+ .rework .titlebar{height:42px}
+ .rework .mast{min-height:74px;padding-block:5px}
+ .rework .mast strong{font-size:36px}
+ .rework #front{max-height:23dvh}
+ .rework .modes{padding-block:4px}
+ .rework .modes button{height:46px}
+ .rework .probe-info,.rework .art{padding-block:4px}
+}
+@media(max-height:530px) and (min-width:570px){
+ body.rework main{display:grid;max-width:none;grid-template-columns:52% 48%;grid-template-rows:auto auto 1fr auto auto auto;align-content:start}
+ .rework main>:not(section,.actions){grid-column:1}
+ .rework main>.actions{grid-column:2;grid-row:1}
+ .rework main>section{grid-column:2;grid-row:2/-1}
+ .rework #front{max-height:calc(100dvh - 255px)}
+ .rework .art .probe{max-height:19dvh}
+}
+@media(max-height:530px) and (min-width:570px){
+ .rework .titlebar .fuel i{width:32px}
+ .rework .mast .headline:has(#phase){font-size:0}
+ .rework .mast #phase{font-size:15px}
+ .rework .mast .editor{white-space:nowrap;padding-inline:6px}
+ .rework .mast .editor .group{font-size:20px}
+ .rework .titlebar{padding-inline:9px}
+ .rework .actions{padding-inline:4px}
+ .rework .filters button{padding-inline:5px}
+}
